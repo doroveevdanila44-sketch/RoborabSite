@@ -15,7 +15,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent
 SITE = os.environ.get('SITE_URL', 'https://roborab.com').rstrip('/')
 HOME = SITE + '/'
-# Идентификатор потока Google Analytics 4 вида G-XXXXXXXXXX. Пусто: счётчик и баннер cookie не подключаются.
+# Идентификатор потока Google Analytics 4 вида G-XXXXXXXXXX. Пусто: GA4 не подключается.
 GA_ID = 'G-52KR1HEXTD'
 # Номер счётчика Яндекс Метрики. Пусто: счётчик не подключается.
 METRIKA_ID = '114254549'
@@ -217,10 +217,9 @@ def document(title, description, url, structured_data, body, stylesheet, script=
         head += f'<script src="/demos/phone.js?v={phone_js}" defer></script>\n'
     if script:
         head += f'<script src="{script}" defer></script>\n'
-    if metrika:
-        head += f'<script src="{metrika}" defer></script>\n'
     if analytics:
-        head += f'<script src="{analytics}" defer></script>\n'
+        metrika_attr = f' data-metrika-src="{metrika}"' if metrika else ''
+        head += f'<script src="{analytics}"{metrika_attr} defer></script>\n'
     return (
         '<!doctype html>\n<html lang="ru"><head><meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
@@ -426,7 +425,7 @@ def build(out):
     (assets / 'site.css').write_text(css, encoding='utf-8')
     (assets / 'site.js').write_text(js, encoding='utf-8')
     analytics_url = None
-    if GA_ID:
+    if GA_ID or METRIKA_ID:
         analytics_js = read_piece('analytics.js').replace('{{GA_ID}}', GA_ID)
         (assets / 'analytics.js').write_text(analytics_js, encoding='utf-8')
         analytics_url = '/assets/analytics.js?v=' + hashlib.sha256(analytics_js.encode()).hexdigest()[:8]
