@@ -136,8 +136,7 @@ def schema(title, description, url, products, product=None, faq=()):
         'url': HOME, 'description': ABOUT, 'provider': ORG,
         'hasOfferCatalog': {
             '@type': 'OfferCatalog', 'name': 'Продукты и услуги РОБОРАБ',
-            'itemListElement': [{'@type': 'Offer', 'itemOffered': service(item)}
-                                for item in products if not item['status']],
+            'url': HOME + '#solution-catalog',
         },
     }
     page = {'@type': 'WebPage', '@id': url + '#page', 'url': url, 'name': title,
@@ -164,7 +163,7 @@ def schema(title, description, url, products, product=None, faq=()):
         ]
     if not product:
         graph.append({
-            '@type': 'ItemList', '@id': HOME + '#solution-pages', 'name': 'Страницы продуктов и услуг РОБОРАБ',
+            '@type': 'ItemList', '@id': HOME + '#solution-pages', 'name': 'Кейсы и услуги РОБОРАБ',
             'numberOfItems': len(products),
             'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': item['title'], 'url': item['url']}
                                 for i, item in enumerate(products, 1)]})
@@ -306,7 +305,7 @@ def solution_links(products):
 def write_text_exports(out, products, faq):
     catalog = []
     catalog_link = f'[Каталог решений с ценами и сроками]({HOME}#solution-catalog)'
-    lines = [f'# {BRAND}', f'> {ABOUT}', f'[Официальный сайт]({HOME})', catalog_link, '## Подробно о продуктах и услугах']
+    lines = [f'# {BRAND}', f'> {ABOUT}', f'[Официальный сайт]({HOME})', catalog_link, '## Кейсы и услуги']
     for item in products:
         link = f'[{item["title"]}]({item["url"]})'
         if item['status']:
@@ -326,7 +325,7 @@ def write_text_exports(out, products, faq):
         '- Если фитнес-клубу нужно вести клиентов, абонементы и расписание в одной CRM.\n'
         '- Если финансовая команда сравнивает налоговые прогнозы по нескольким юрлицам.\n'
         '- Если компания хочет автоматизировать рабочий процесс или подключить агента к таблицам, базам данных и 1С.\n'
-        '\n## Подробно о продуктах и услугах\n\n' + '\n'.join(catalog) + '\n', encoding='utf-8')
+        '\n## Кейсы и услуги\n\n' + '\n'.join(catalog) + '\n', encoding='utf-8')
     lines.append('## Частые вопросы')
     for question, answer in faq:
         lines.extend([f'### {question}', answer])
@@ -441,7 +440,10 @@ def build(out):
                      schema(title, item['description'], item['url'], products, product=item),
                      product_page(item, other_links), css_url, analytics=analytics_url, metrika=metrika_url), encoding='utf-8')
 
-    urls = [HOME, *(item['url'] for item in products)]
+    policy = out / 'bezopasnost-diagnosta'
+    policy.mkdir()
+    shutil.copyfile(ROOT / 'src/pieces/diagnostic-safety.html', policy / 'index.html')
+    urls = [HOME, *(item['url'] for item in products), HOME + 'bezopasnost-diagnosta/']
     today = __import__('datetime').date.today().isoformat()
     urls_xml = ''.join(f'  <url><loc>{html.escape(url)}</loc><lastmod>{today}</lastmod></url>\n' for url in urls)
     (out / 'sitemap.xml').write_text(
