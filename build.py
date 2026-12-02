@@ -91,6 +91,14 @@ def read_piece(name):
     return (ROOT / 'src' / 'pieces' / name).read_text(encoding='utf-8')
 
 
+def priced_product_options(markup):
+    names = re.findall(r'<article class="rr-price-card(?: [^"]*)?">\s*<h3>(.*?)</h3>', markup, re.S)
+    if not names:
+        raise ValueError('В прайсе нет карточек для формы')
+    labels = [html.escape(html.unescape(name.strip())) for name in names]
+    return ''.join(f'<option value="{label}">{label}</option>' for label in labels)
+
+
 def read_products(markup):
     details = json.loads(read_piece('solutions.json'))
     products = {}
@@ -385,9 +393,11 @@ def build(out):
         for question, answer in re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>', faq_markup, re.S)
     ]
     body = read_piece('body.html')
+    pricing = read_piece('pricing.html')
+    form = read_piece('form.html').replace('{{PRICED_PRODUCT_OPTIONS}}', priced_product_options(pricing))
     pieces = {
-        'PRODUCTS': products_markup, 'PRICING': read_piece('pricing.html'),
-        'FAQ': faq_markup, 'FORM': read_piece('form.html'),
+        'PRODUCTS': products_markup, 'PRICING': pricing,
+        'FAQ': faq_markup, 'FORM': form,
         'LB': read_piece('lb.html'), 'STORES': read_piece('stores.html'),
         'DIAGNOSTIC_PHONE': webp_url('diagnostic-phone'),
         'HERO_WAVES': f'<path d="{wave_path()}"/>',
