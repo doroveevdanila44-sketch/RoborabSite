@@ -215,8 +215,6 @@ def document(title, description, url, structured_data, body, stylesheet, script=
         phone_js = hashlib.sha256((ROOT / 'demos/phone.js').read_bytes()).hexdigest()[:8]
         head += f'<link rel="stylesheet" href="/demos/phone.css?v={phone_css}">\n'
         head += f'<script src="/demos/phone.js?v={phone_js}" defer></script>\n'
-    if url == HOME:
-        head += '<style>\n' + read_piece('launch.css') + '</style>\n'
     if script:
         head += f'<script src="{script}" defer></script>\n'
     if analytics:
@@ -399,7 +397,6 @@ def build(out):
     pricing = read_piece('pricing.html')
     form = read_piece('form.html').replace('{{PRICED_PRODUCT_OPTIONS}}', priced_product_options(pricing))
     pieces = {
-        'LAUNCH': read_piece('launch.html').replace('{{LAUNCH_ICON}}', asset_url('roborab-launch.svg')),
         'PRODUCTS': products_markup, 'PRICING': pricing,
         'FAQ': faq_markup, 'FORM': form,
         'LB': read_piece('lb.html'), 'STORES': read_piece('stores.html'),
@@ -469,6 +466,13 @@ def build(out):
     # Ключ IndexNow: по нему Яндекс и Bing принимают уведомления о новых страницах (.github/workflows/indexnow.yml)
     (out / '665af2143ba99fe7f99397c1db3a14ed.txt').write_text('665af2143ba99fe7f99397c1db3a14ed', encoding='utf-8')
     write_text_exports(out, products, faq)
+    asset_url('roborab-launch.svg')
+    launch_head = (read_piece('launch.html')
+                   .replace('{{LAUNCH_CSS}}', read_piece('launch.css'))
+                   .replace('{{LAUNCH_SCRIPT}}', asset_url('launch.js')))
+    for page in out.rglob('*.html'):
+        markup = page.read_text(encoding='utf-8')
+        page.write_text(markup.replace('</head>', launch_head + '</head>', 1), encoding='utf-8')
 
 
 if __name__ == '__main__':
