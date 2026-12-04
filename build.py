@@ -206,8 +206,9 @@ def document(title, description, url, structured_data, body, stylesheet, script=
         })
     head += ''.join(f'<meta name="{name}" content="{html.escape(value)}">\n' for name, value in names.items() if value)
     head += f'<link rel="canonical" href="{html.escape(url)}">\n'
-    head += '<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">\n'
-    head += '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">\n'
+    head += '<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png?v=88-circle">\n'
+    head += '<link rel="manifest" href="/manifest.webmanifest?v=88-circle">\n'
+    head += '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=88-circle">\n'
     head += f'<link rel="stylesheet" href="{stylesheet}">\n'
     head += f'<script type="application/ld+json">{structured_data}</script>\n'
     if 'class="automation-demo"' in body:
@@ -418,10 +419,9 @@ def build(out):
 
     og = Image.new('RGB', (1200, 630), '#141414')
     with Image.open(assets / 'appicon.webp') as icon:
-        icon.resize((96, 96), Image.Resampling.LANCZOS).save(out / 'favicon.png', optimize=True)
-        icon.resize((180, 180), Image.Resampling.LANCZOS).save(out / 'apple-touch-icon.png', optimize=True)
-        icon.save(out / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
         og.paste(icon.resize((400, 400), Image.Resampling.LANCZOS), (400, 115))
+    for icon_file in (ROOT / 'src/icons').iterdir():
+        shutil.copyfile(icon_file, out / icon_file.name)
     og.save(assets / 'og.jpg', quality=88)
 
     (assets / 'site.css').write_text(css, encoding='utf-8')
