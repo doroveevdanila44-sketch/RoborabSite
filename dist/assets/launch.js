@@ -33,13 +33,13 @@
       if (!layer.isConnected) return;
       clearTimeout(deadline);
       layer.dataset.ready = '';
-      revealTimer = setTimeout(reveal, 4096);
-      deadline = setTimeout(finish, 4826);
+      revealTimer = setTimeout(reveal, 2668);
+      deadline = setTimeout(finish, 3398);
     };
     mark.onerror = () => { if (layer.isConnected) finish(); };
     layer.addEventListener('animationend', finish, {once:true});
     deadline = setTimeout(finish, 3800);
-    mark.src = '/assets/roborab-launch.svg?v=c4d54f5d' + (restored ? '&visit=' + Date.now() : '');
+    mark.src = '/assets/roborab-launch.svg?v=39647cf8' + (restored ? '&visit=' + Date.now() : '');
   }
   start(false);
   window.addEventListener('pagehide', () => {
