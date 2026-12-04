@@ -1,0 +1,6 @@
+#rr-launch{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#fafbfc;pointer-events:none}
+#rr-launch img{display:block;width:clamp(144px,min(42vw,25vh),188px);height:auto;opacity:0}
+#rr-launch[data-ready] img{opacity:1}
+#rr-launch[data-ready]{animation:rr-launch-exit .6s ease 2.25s forwards}
+@keyframes rr-launch-exit{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce),print{#rr-launch{display:none}}

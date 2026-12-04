@@ -215,6 +215,8 @@ def document(title, description, url, structured_data, body, stylesheet, script=
         phone_js = hashlib.sha256((ROOT / 'demos/phone.js').read_bytes()).hexdigest()[:8]
         head += f'<link rel="stylesheet" href="/demos/phone.css?v={phone_css}">\n'
         head += f'<script src="/demos/phone.js?v={phone_js}" defer></script>\n'
+    if url == HOME:
+        head += '<style>\n' + read_piece('launch.css') + '</style>\n'
     if script:
         head += f'<script src="{script}" defer></script>\n'
     if analytics:
@@ -361,12 +363,14 @@ def build(out):
     for _f in ('miratrix.woff2', 'miratrix-OFL.txt', 'inter-cyrillic.woff2', 'inter-latin.woff2', 'inter-OFL.txt'):
         (assets / _f).write_bytes((source_assets / _f).read_bytes())
 
-    def webp_url(name):
-        filename = name + '.webp'
+    def asset_url(filename):
         data = (source_assets / filename).read_bytes()
         (assets / filename).write_bytes(data)
         version = hashlib.sha256(data).hexdigest()[:8]
         return f'/assets/{filename}?v={version}'
+
+    def webp_url(name):
+        return asset_url(name + '.webp')
 
     for _items in SHOTS.values():
         for _name, _caption in _items:
@@ -395,6 +399,7 @@ def build(out):
     pricing = read_piece('pricing.html')
     form = read_piece('form.html').replace('{{PRICED_PRODUCT_OPTIONS}}', priced_product_options(pricing))
     pieces = {
+        'LAUNCH': read_piece('launch.html').replace('{{LAUNCH_ICON}}', asset_url('roborab-launch.svg')),
         'PRODUCTS': products_markup, 'PRICING': pricing,
         'FAQ': faq_markup, 'FORM': form,
         'LB': read_piece('lb.html'), 'STORES': read_piece('stores.html'),
