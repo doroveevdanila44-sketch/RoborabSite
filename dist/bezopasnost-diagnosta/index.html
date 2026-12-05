@@ -14,7 +14,20 @@ h2{font-size:clamp(1.4rem,4vw,1.85rem);margin:0 0 .7em}section{border-top:1px so
 p{margin:0 0 1em}.meta,.speaker{color:#565656;font-size:.92rem}.intro{font-size:1.13rem;margin:1.5em 0 2em}
 .speaker{font-weight:650;margin:.8rem 0 .2rem 1rem}blockquote{margin:0 0 1em;padding-left:.85rem;border-left:3px solid #3965ab}
 footer{padding-bottom:3rem;padding-top:1rem}@media print{nav,footer{display:none}h2{break-after:avoid}}
-</style></head><body>
+</style><style>
+@media screen and (prefers-reduced-motion:no-preference){
+html.rr-entering::before{content:"";position:fixed;inset:0;background:#fafbfc;z-index:2147482999}
+html.rr-entering:has(#rr-launch)::before{display:none}
+#rr-launch{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#fafbfc;touch-action:none}
+#rr-launch img{display:block;width:clamp(144px,min(42vw,25vh),188px);height:auto;opacity:0}
+#rr-launch[data-ready] img{opacity:1}
+#rr-launch[data-ready]{animation:rr-launch-exit .60s ease 2.668s forwards}
+@keyframes rr-launch-exit{to{opacity:0;visibility:hidden}}
+}
+@media (prefers-reduced-motion:reduce),print{#rr-launch{display:none}}
+</style>
+<script src="/assets/launch.js?v=818ab88c"></script>
+</head><body>
 <nav aria-label="Навигация"><a href="/">РОБОРАБ</a></nav><main>
 <h1>Безопасность общения с диагностом</h1>
 <p class="meta">ROBORAB. Публичный регламент от 2 декабря 2026 года</p>
