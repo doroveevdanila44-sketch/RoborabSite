@@ -940,8 +940,7 @@ h1.big{max-width:100%}
 
 #solution-catalog .rr-addon-condition{margin:auto 0 0;padding:12px 16px;border-left:4px solid var(--sky);border-radius:8px;background:#141414;color:#fff;font:550 14px/1.45 var(--f,Inter,sans-serif)}
 
-.site-signature{align-self:flex-start;margin:0 0 .55em;font:800 clamp(15px,1.6vw,22px)/1 var(--f);letter-spacing:-.025em}
-.site-signature sup{font-size:.54em;vertical-align:top}
+.wm sup{display:inline-block;vertical-align:top;margin:.07em 0 0 .12em;font:500 .22em/1 var(--f);letter-spacing:0;color:#17384e;-webkit-text-fill-color:currentColor}
 #lead .privacy-choice{display:flex;align-items:flex-start;gap:10px;font:500 14px/1.45 var(--f);text-transform:none;letter-spacing:normal}
 #lead .privacy-choice input{appearance:auto;-webkit-appearance:checkbox;flex:none;width:19px;height:19px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--lime)}
 #lead .privacy-choice a,#lead .privacy-info{color:inherit;text-decoration:underline;text-underline-offset:.2em}
