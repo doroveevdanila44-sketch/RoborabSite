@@ -10,7 +10,7 @@
   --f:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
   --fit:#5f7d1f;--tax:#0f7f8d;--build:#d4540a;--booking:#141414;--seo:#d62f60;
   --fg:#111514;--f-body:var(--f);--f-display:var(--f);--f-mono:var(--f);--c:min(100% - 32px,1280px);interpolate-size:allow-keywords;color-scheme:light;
-  --img-appicon:url(/assets/appicon.webp?v=b57b9d04);
+  --img-appicon:url(/icon-192.png?v=88-white);
   --img-iphone-bezel:url(/assets/iphone-bezel.webp?v=9bd3bcbd);
 }
 *{box-sizing:border-box}
