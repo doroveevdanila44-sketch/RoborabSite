@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef3f7">
+  <meta name="description" content="Интерактивная схема холодного звонка ROBORAB для агентств посуточной аренды.">
+  <title>Схема звонка — ROBORAB</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="ROBORAB — Схема звонка">
+      <span class="brand-mark">R<span>R</span></span>
+      <span class="brand-name">ROBORAB <small>DIGITAL / SALES</small></span>
+    </a>
+    <span class="top-label">Схема звонка · Посуточная аренда</span>
+    <div class="header-actions">
+      <button type="button" id="all-script" class="top-btn">Весь скрипт</button>
+      <button type="button" id="restart" class="top-btn top-btn-primary">Сначала</button>
+    </div>
+  </header>
+  <main class="shell">
+    <aside class="side-panel" aria-label="Навигация по сценарию">
+      <div class="eyebrow">ROBORAB / МАРШРУТ</div>
+      <h1>Сценарий разговора</h1>
+      <p class="side-intro">Следуйте ответам собеседника. Каждый блок можно открыть отдельно.</p>
+      <nav id="stage-nav" class="stage-nav" aria-label="Этапы звонка"></nav>
+      <div class="sidebar-help">
+        <span class="tiny-dot"></span>
+        <p>Все реплики универсальны: продавец представляется как <strong>(Имя)</strong>.</p>
+      </div>
+    </aside>
+    <section class="workspace" aria-label="Текущий этап">
+      <div class="workspace-top">
+        <span id="progress" class="progress">01 / 08</span>
+        <span id="stage-category" class="kicker">НАЧАЛО ЗВОНКА</span>
+      </div>
+      <div class="work-heading">
+        <div>
+          <p class="overline">ПОДСКАЗКА ПРОДАВЦУ</p>
+          <h2 id="stage-title">Начало звонка</h2>
+          <p id="stage-intro" class="stage-intro"></p>
+        </div>
+        <button type="button" id="copy-current" class="copy-btn" title="Копировать реплики этапа">Копировать <span aria-hidden="true">⧉</span></button>
+      </div>
+      <div id="stage-body" class="script-body" aria-live="polite"></div>
+      <div id="brief-list" class="brief-list" hidden></div>
+      <div id="stage-note" class="stage-note" hidden></div>
+      <div class="choice-heading"><span>Ответ / следующий шаг</span><span aria-hidden="true">↘</span></div>
+      <div id="stage-choices" class="stage-choices"></div>
+      <div class="stage-bottom">
+        <button type="button" class="back-btn" id="go-back">← Назад</button>
+        <span class="small-tip">Нажмите на ответ, чтобы продолжить</span>
+      </div>
+    </section>
+    <aside class="right-panel" aria-label="Быстрые подсказки">
+      <div class="panel-card">
+        <div class="eyebrow">ВСЕГДА ПОД РУКОЙ</div>
+        <h3>Вопросы клиента</h3>
+        <p>Не выходя из маршрута, откройте короткий ответ.</p>
+        <div id="faq-shortcuts" class="faq-shortcuts"></div>
+      </div>
+      <div class="panel-card pricing-card">
+        <div class="eyebrow">ЦЕНОВОЙ ОРИЕНТИР</div>
+        <div class="price-num">от 109 000 ₽</div>
+        <p>Разовое внедрение</p>
+        <div class="price-divider"></div>
+        <div class="price-month">от 7 000 ₽ <span>/ мес.</span></div>
+        <p>Обслуживание, расходные ресурсы отдельно</p>
+      </div>
+      <div class="panel-links">
+        <a href="https://roborab.com/" target="_blank" rel="noopener noreferrer">Пример чат-агента ROBORAB ↗</a>
+        <a href="https://ai-chat-voice.roborab.com/" target="_blank" rel="noopener noreferrer">Демонстрация голосового агента ↗</a>
+      </div>
+    </aside>
+  </main>
+  <button type="button" id="case-open" class="case-float" aria-haspopup="dialog" aria-controls="modal">
+    <span class="case-bubble" aria-hidden="true">!</span><span>Есть ли у вас такой проект?</span>
+  </button>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="modal-overlay" id="modal" hidden>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <span class="modal-label" id="modal-label">КРАСНЫЙ ВОПРОС / ПОДСКАЗКА</span>
+        <button type="button" id="modal-close" class="modal-close" aria-label="Закрыть">×</button>
+      </div>
+      <h2 id="modal-title"></h2>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="modal-copy" class="copy-btn">Копировать ответ</button>
+        <span>После закрытия вы останетесь на текущем этапе</span>
+      </div>
+    </section>
+  </div>
+  <footer class="site-footer">ROBORAB Digital · Внутренний инструмент отдела продаж · 08.12.2026</footer>
+</body>
+</html>
