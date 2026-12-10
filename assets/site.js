@@ -436,7 +436,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   (function(){
     var box = $('#dchat'); if (!box) return;
     var SCRIPT = [
-      ['bot', 'Здравствуйте! Расскажите о своём деле: я на связи в любое время, а специалист изучит итог и предложит решение.'],
+      ['bot', 'Расскажите о своём деле: я на связи в любое время, а специалист изучит итог и предложит решение.'],
       ['me', 'Сдаю 4 квартиры посуточно, путаюсь в бронях'],
       ['bot', 'Понял. На скольких площадках объявления?'],
       ['me', 'Авито и Суточно'],
@@ -445,7 +445,14 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
     function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
     function add(who, text){ var d = document.createElement('div'); d.className = 'dmsg' + (who === 'me' ? ' me' : ''); d.textContent = text; box.appendChild(d); fit(); return d; }
     function fit(){ while (box.children.length > 1 && box.scrollHeight > box.clientHeight + 1) box.firstChild.remove(); }
-    if (reduce) { SCRIPT.forEach(function(m){ add(m[0], m[1]); }); return; }
+    function lineText(index){
+      var text = SCRIPT[index][1];
+      if (index !== 0) return text;
+      var hour = new Date().getHours();
+      var greeting = hour < 5 || hour >= 23 ? 'Доброй ночи' : hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
+      return greeting + '! ' + text;
+    }
+    if (reduce) { SCRIPT.forEach(function(m, i){ add(m[0], lineText(i)); }); return; }
     var started = false, live = false;
     async function play(){
       for (;;) {
@@ -453,7 +460,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
         await wait(800);
         for (var i = 0; i < SCRIPT.length; i++) {
           while (!live) await wait(400);
-          var who = SCRIPT[i][0], text = SCRIPT[i][1];
+          var who = SCRIPT[i][0], text = lineText(i);
           if (who === 'bot') {
             var t = document.createElement('div'); t.className = 'dmsg typing'; t.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(t);
             await wait(1000); t.remove();
