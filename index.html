@@ -44,6 +44,7 @@ html.rr-entering:has(#rr-launch)::before{display:none}
 @media (prefers-reduced-motion:reduce),print{#rr-launch{display:none}}
 </style>
 <script src="/assets/launch.js?v=818ab88c"></script>
+<style>#hero-call[hidden],#diagnostic-call[hidden]{display:none}</style>
 </head>
 <body>
 <main id="top">
@@ -60,6 +61,7 @@ html.rr-entering:has(#rr-launch)::before{display:none}
         <p class="hsub">Расскажите о своём деле нашему ИИ.<br>Он отвечает сразу и в любое время. Специалист прочитает итог разговора и предложит готовое решение или разработку под вашу задачу.</p>
         <div class="hcta">
           <a class="btn" href="https://chat.roborab.com/?lang=ru">Пройти бесплатную диагностику <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6"/></svg></a>
+          <a class="lnk" id="hero-call" hidden href="https://chat.roborab.com/?call=1&amp;lang=ru">Позвонить агенту</a>
           <a class="lnk" href="#cases">Примеры агентов и других орудий прибыли</a>
         </div>
       </div>
@@ -75,7 +77,7 @@ html.rr-entering:has(#rr-launch)::before{display:none}
       <div class="c">
         <div class="sh"><span class="lab">Как мы работаем</span><h2 class="t" id="ap-h">Сначала разберёмся.<br><span class="blue">Потом соберём.</span></h2></div>
         <div class="panel-art">
-          <div class="diagnostic-copy pilot-copy"><h3>Бесплатная диагностика в ИИ-чате</h3><ul><li>Агент отвечает сразу и в любое время.</li><li id="diagnostic-call" hidden>Можно <a href="https://chat.roborab.com/?call=1&amp;lang=ru">позвонить нашему роботу</a> прямо из браузера.</li><li>Агент задаёт вопросы о вашем деле.</li><li>Специалист предлагает решение.</li></ul></div>
+          <div class="diagnostic-copy pilot-copy"><h3>Бесплатная диагностика в ИИ-чате</h3><ul><li>Агент отвечает сразу и в любое время.</li><li id="diagnostic-call" hidden>Можно <a href="https://chat.roborab.com/?call=1&amp;lang=ru">позвонить агенту</a> прямо из браузера.</li><li>Агент задаёт вопросы о вашем деле.</li><li>Специалист предлагает решение.</li></ul></div>
           <div class="dphone" aria-hidden="true">
             <div class="dp-screen">
               <div class="dp-status"><span>9:41</span><i class="dp-island"></i><span class="dp-ind"><b class="dp-sig"><i></i><i></i><i></i><i></i></b><b class="dp-bat"></b></span></div>
@@ -654,9 +656,19 @@ html.rr-entering:has(#rr-launch)::before{display:none}
 </main>
 <dialog class="lb" id="lb" aria-label="Экраны приложения"><div class="st" id="lbst"></div><button class="x" type="button" aria-label="Закрыть">×</button><button class="pv" type="button" aria-label="Предыдущий экран">‹</button><button class="nx" type="button" aria-label="Следующий экран">›</button><div class="cn" id="lbcn"></div></dialog>
 <script>
-fetch('https://api.roborab.com/api/v1/chat/voice/status', {credentials:'omit'})
-  .then(response => response.ok ? response.json() : null)
-  .then(status => { if (status?.available === true) document.getElementById('diagnostic-call').hidden = false; })
-  .catch(() => {});
+(() => {
+  const showCall = () => {
+    document.getElementById('diagnostic-call').hidden = false;
+    document.getElementById('hero-call').hidden = false;
+  };
+  if ((window.SpeechRecognition || window.webkitSpeechRecognition) && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+    showCall();
+  } else if (navigator.mediaDevices?.getUserMedia && (window.AudioContext || window.webkitAudioContext)) {
+    fetch('https://api.roborab.com/api/v1/chat/voice/status', {credentials:'omit'})
+      .then(response => response.ok ? response.json() : null)
+      .then(status => { if (status?.available === true) showCall(); })
+      .catch(() => {});
+  }
+})();
 </script>
 </body></html>
