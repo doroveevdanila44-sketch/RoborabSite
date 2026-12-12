@@ -405,8 +405,8 @@ def build(out):
     for name, piece in pieces.items():
         body = body.replace('{{' + name + '}}', piece)
 
-    css = '\n'.join(read_piece(name) for name in ('new.css', 'css_dialogs.css', 'css_dl.css', 'css_theme.css', 'pricing.css'))
-    js = '\n'.join(read_piece(name) for name in ('js_dialogs.js', 'js_reveal.js', 'new.js', 'pricing.js'))
+    css = '\n'.join(read_piece(name) for name in ('new.css', 'css_dialogs.css', 'css_dl.css', 'css_theme.css', 'pricing.css', 'roborab-glass.css'))
+    js = '\n'.join(read_piece(name) for name in ('js_dialogs.js', 'js_reveal.js', 'new.js', 'pricing.js', 'roborab-glass.js'))
     css = (ROOT / 'design/banner-colors.css').read_text() + '\n' + css
     image_vars = []
     for name in sorted(set(re.findall(r'var\(--img-([a-z0-9-]+)\b', css + body))):

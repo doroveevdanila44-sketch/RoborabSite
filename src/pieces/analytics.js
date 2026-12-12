@@ -54,11 +54,14 @@
     }
     banner = document.createElement('div');
     banner.className = 'cookie-bar';
+    banner.setAttribute('data-rr-lens', '');
     banner.setAttribute('role', 'region');
     banner.setAttribute('aria-label', 'Файлы cookie');
     banner.innerHTML = '<p>Мы используем файлы cookie</p>' +
       '<div class="cookie-actions"><button type="button" class="cookie-yes">Принять</button></div>';
-    banner.querySelector('button').addEventListener('click', accept);
+    const button = banner.querySelector('button');
+    button.setAttribute('data-rr-press', '');
+    button.addEventListener('click', accept);
     document.body.appendChild(banner);
   }
 
