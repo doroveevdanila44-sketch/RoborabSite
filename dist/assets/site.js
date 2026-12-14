@@ -105,32 +105,22 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   /* У недвижимости три самостоятельных кейса внутри одной отрасли. */
   function caseTabs(list) {
     var tabs = Array.from(list.querySelectorAll('[role="tab"]'));
-    // Доли ширины сохраняют точные границы при масштабировании и неравных колонках.
-    var pill = list.id === 'realty-tabs' && 'ResizeObserver' in window;
-    function placePill(tab, animate) {
-      var strip = list.getBoundingClientRect();
-      if (!strip.width) return;
-      var rect = tab.getBoundingClientRect();
-      list.dataset.pill = animate && list.hasAttribute('data-pill') ? 'move' : 'still';
-      list.style.setProperty('--pill-left', (rect.left - strip.left) / strip.width * 100 + '%');
-      list.style.setProperty('--pill-right', (strip.right - rect.right) / strip.width * 100 + '%');
-    }
-    if (pill) {
-      var observer = new ResizeObserver(function() {
-        placePill(list.querySelector('[aria-selected=true]'), false);
-      });
-      tabs.forEach(function(tab) { observer.observe(tab); });
-    }
+    var realty = list.id === 'realty-tabs';
     function select(tab, updateLink) {
       tabs.forEach(function(item) {
         var active = tab === item;
         var panel = document.getElementById(item.dataset.t);
-        panel.hidden = !active;
+        if (realty) {
+          // Закрытые демо остаются измеримыми, но не получают фокус и нажатия.
+          panel.toggleAttribute('inert', !active);
+          panel.setAttribute('aria-hidden', String(!active));
+        } else {
+          panel.hidden = !active;
+        }
         panel.classList.toggle('on', active);
         item.setAttribute('aria-selected', String(active));
         item.tabIndex = active ? 0 : -1;
       });
-      if (pill) placePill(tab, updateLink);
       if (updateLink) {
         var panel = document.getElementById(tab.dataset.t);
         var current = panel.querySelector('.product.on') || panel;
@@ -140,6 +130,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
     tabs.forEach(function(tab, i) {
       tab.id = 'case-tab-' + tab.dataset.t;
       var panel = document.getElementById(tab.dataset.t);
+      if (realty) panel.classList.add('realty-layer');
       panel.setAttribute('role', 'tabpanel');
       panel.setAttribute('aria-labelledby', tab.id);
       tab.addEventListener('click', function() { select(tab, true); });
@@ -149,7 +140,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
         event.preventDefault();
         var next = tabs[keys[event.key]];
         select(next, true);
-        next.focus();
+        next.focus({preventScroll:true});
       });
     });
     select(tabs[0]);
