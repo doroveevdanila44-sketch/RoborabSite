@@ -412,6 +412,7 @@ def build(out):
     source_assets = ROOT / 'assets'
     assets = out / 'assets'
     assets.mkdir()
+    shutil.copytree(source_assets / 'services', assets / 'services')
     shutil.copytree(ROOT / 'demos', out / 'demos')
     # Ship listing photos with the demo so opening a card needs no image requests.
     booking = out / 'demos/booking'
@@ -466,6 +467,7 @@ def build(out):
     form = read_piece('form.html').replace('{{PRICED_PRODUCT_OPTIONS}}', priced_product_options(pricing))
     pieces = {
         'PRODUCTS': products_markup, 'PRICING': public_price_headings(pricing),
+        'SERVICE_LOGOS': read_piece('service-logos.html').rstrip(),
         'FAQ': faq_markup, 'FORM': form,
         'LB': read_piece('lb.html'), 'STORES': read_piece('stores.html'),
         'DIAGNOSTIC_PHONE': webp_url('diagnostic-phone'),
@@ -475,8 +477,8 @@ def build(out):
     for name, piece in pieces.items():
         body = body.replace('{{' + name + '}}', piece)
 
-    css = '\n'.join(read_piece(name) for name in ('new.css', 'css_dialogs.css', 'css_dl.css', 'css_theme.css', 'pricing.css'))
-    js = '\n'.join(read_piece(name) for name in ('js_dialogs.js', 'js_reveal.js', 'new.js', 'pricing.js'))
+    css = '\n'.join(read_piece(name) for name in ('new.css', 'css_dialogs.css', 'css_dl.css', 'css_theme.css', 'pricing.css', 'service-logos.css'))
+    js = '\n'.join(read_piece(name) for name in ('js_dialogs.js', 'js_reveal.js', 'new.js', 'pricing.js', 'service-logos.js'))
     css = (ROOT / 'design/banner-colors.css').read_text() + '\n' + css
     image_vars = []
     for name in sorted(set(re.findall(r'var\(--img-([a-z0-9-]+)\b', css + body))):
