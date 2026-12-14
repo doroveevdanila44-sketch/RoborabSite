@@ -215,7 +215,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
                '.cta .box>div','#lead','#sheet .lab','.dsub','.cols3>div>span','.ditem p','.steps p','.way p',
                '.pilot-copy li','.cta .box p'].join(',');
     var seenP = new Map(), targets = [].slice.call(document.querySelectorAll(sel));
-    var headings = [].slice.call(document.querySelectorAll('#sheet h2.t,#sheet h3,#sheet .cols3 b'))
+    var headings = [].slice.call(document.querySelectorAll('#sheet h2.t:not(#rr-price-title),#sheet h3,#sheet .cols3 b'))
       .filter(function(heading){ return !heading.closest('#cgrid'); });
     headings.forEach(function(heading){
       var walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT), nodes = [], index = 0;
@@ -322,7 +322,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
       function textRect(el){ var g = document.createRange(); g.selectNodeContents(el); return g.getBoundingClientRect(); }
       [].forEach.call(document.querySelectorAll('#h1 .ln'), function(el){ addRect(textRect(el)); });
       addRect(textRect(document.querySelector('.hsub')));
-      [].forEach.call(document.querySelectorAll('.hcta .btn, .hcta .lnk'), function(el){ addRect(el.getBoundingClientRect()); });
+      [].forEach.call(document.querySelectorAll('.hcta .btn'), function(el){ addRect(el.getBoundingClientRect()); });
       var px = 44, py = 30, holes = rects.map(function(r){
         return '<rect x="' + (r[0] - px).toFixed(0) + '" y="' + (r[1] - py).toFixed(0) + '" width="' + (r[2] + px * 2).toFixed(0) + '" height="' + (r[3] + py * 2).toFixed(0) + '" rx="34" fill="#000" filter="url(#b)"/>';
       }).join('');
@@ -468,7 +468,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   (function(){
     var box = $('#dchat'); if (!box) return;
     var SCRIPT = [
-      ['bot', 'Расскажите о своём деле: я на связи в любое время, а специалист изучит итог и предложит решение.'],
+      ['bot', 'Расскажите о своём деле: я на связи в любое время, а специалист прочитает переписку и предложит решение.'],
       ['me', 'Сдаю 4 квартиры посуточно, путаюсь в бронях'],
       ['bot', 'Понял. На скольких площадках объявления?'],
       ['me', 'Авито и Суточно'],
