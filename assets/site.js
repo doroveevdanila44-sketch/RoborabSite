@@ -755,10 +755,4 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   copy.setAttribute('aria-hidden', 'true');
   row.after(copy);
   section.classList.add('is-ready');
-  const control = section.querySelector('button');
-  control.addEventListener('click', () => {
-    const paused = section.classList.toggle('is-paused');
-    control.setAttribute('aria-label', paused ? 'Продолжить движение логотипов' : 'Приостановить движение логотипов');
-  });
-  control.hidden = false;
 })();
