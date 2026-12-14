@@ -651,7 +651,19 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
       tabs[next].focus();
     });
   });
+  // Preserve published links to the former voice, AI and SEO categories.
+  const aliases = {'rr-price-voice':'rr-price-agents','rr-price-ai':'rr-price-agents','rr-price-seo':'rr-price-web'};
+  function selectLinkedTab() {
+    const id = location.hash.slice(1);
+    const target = aliases[id] || id;
+    const index = tabs.findIndex(tab => tab.getAttribute('aria-controls') === target);
+    if (index < 0) return;
+    selectTab(index);
+    root.scrollIntoView({block:'start'});
+  }
   selectTab(0);
   root.classList.add('rr-catalog-ready');
   filters.hidden = false;
+  selectLinkedTab();
+  window.addEventListener('hashchange',selectLinkedTab);
 })();
