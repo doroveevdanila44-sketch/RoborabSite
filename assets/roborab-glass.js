@@ -97,7 +97,6 @@
     const marker = document.createElement('span');
     marker.setAttribute('aria-hidden', 'true');
     marker.setAttribute('data-rr-glass-selection', '');
-    group.prepend(marker);
 
     let frame = 0;
     function layout() {
@@ -124,18 +123,38 @@
     }
 
     const resize = new ResizeObserver(schedule);
-    resize.observe(group);
-    for (const button of group.querySelectorAll(':scope > button')) resize.observe(button);
-    new MutationObserver(schedule).observe(group, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['aria-selected', 'aria-pressed', 'hidden']
-    });
-    schedule();
+    const mutations = new MutationObserver(schedule);
+    function enable() {
+      group.prepend(marker);
+      resize.observe(group);
+      for (const button of group.querySelectorAll(':scope > button')) resize.observe(button);
+      mutations.observe(group, {
+        subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-pressed', 'hidden']
+      });
+      schedule();
+    }
+    if (!group.dataset.rrGlassMedia) return enable();
+
+    // На телефоне оставляем исходные кнопки без общего выделения.
+    const media = matchMedia(group.dataset.rrGlassMedia);
+    function sync() {
+      group.toggleAttribute('data-rr-glass-group', media.matches);
+      group.toggleAttribute('data-rr-lens', media.matches);
+      if (media.matches) return enable();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      mutations.disconnect();
+      resize.disconnect();
+      marker.remove();
+      group.removeAttribute('data-rr-selection-ready');
+      group.removeAttribute('data-rr-selection-motion');
+    }
+    sync();
+    media.addEventListener('change', sync);
   }
 
   requestAnimationFrame(() => {
-    addRefraction([...document.querySelectorAll('[data-rr-lens]')]);
-    for (const group of document.querySelectorAll('[data-rr-glass-group]')) addSelection(group);
+    for (const group of document.querySelectorAll('[data-rr-glass-group], [data-rr-glass-media]')) addSelection(group);
+    addRefraction([...document.querySelectorAll('[data-rr-lens], [data-rr-glass-media]')]);
   });
 })();

@@ -92,8 +92,9 @@ def read_piece(name):
 
 
 def pricing_with_projects(markup, counts):
-    """Показываем ручные счётчики рядом со ссылками в чат. Сроки внедрения не меняем."""
+    """Сохраняем исходный срок для диагноста. Очередь считаем по средней длительности."""
     remaining = dict(counts)
+    capacity = 2
 
     def render_card(match):
         title = html.unescape(match['title'].strip())
@@ -108,21 +109,47 @@ def pricing_with_projects(markup, counts):
                 word = 'проект'
             elif 2 <= count % 10 <= 4:
                 word = 'проекта'
-        queue = ' data-includes-queue' if count > 2 else ''
+        weeks = re.search(r'<strong>(\d+)\s*[–—-]\s*(\d+)\s+недел[ьяи]</strong>', match['time'])
+        if not weeks or not 0 < int(weeks[1]) <= int(weeks[2]):
+            raise ValueError(f'Проверьте диапазон срока запуска для «{title}»')
+        average = (int(weeks[1]) + int(weeks[2])) / 2
+        wait_days = int(average * count / capacity * 7 + 0.5)
         button = (f'<button type="button" class="rr-price-work" aria-haspopup="dialog" '
-                  f'aria-controls="rr-work-dialog"{queue} hidden>В работе {count} {word}</button>')
-        return (match['header'] + '<div class="rr-price-actions">\n'
-                f'            {match["link"]}\n            {button}\n          </div>'
-                + match['end'])
+                  f'aria-controls="rr-work-dialog" data-wait-days="{wait_days}" hidden>'
+                  f'<span class="rr-work-dot" aria-hidden="true"></span>В работе {count} {word}</button>')
+        return (match['header'] + '<div class="rr-price-meta">\n'
+                f'            {match["time"]}\n            {button}\n          </div>')
 
     result = re.sub(
-        r'(?P<header><article class="rr-price-card">\s*<h3>(?P<title>[^<]+)</h3>'
-        r'(?:(?!</article>).)*?)(?P<link><a class="btn" [^>]+>Уточнить детали</a>)'
-        r'(?P<end>\s*</article>)',
-        render_card, markup, flags=re.S)
+        r'(?P<header><article class="rr-price-card">\s*<h3>(?P<title>[^<]+)</h3>\s*'
+        r'<p class="rr-price-amount">[^\n]+</p>\s*)(?P<time><p class="rr-price-time">[^\n]+</p>)',
+        render_card, markup)
     if remaining:
         raise ValueError(f'Проверьте названия услуг в счётчиках: {", ".join(remaining)}')
     return result
+
+
+# Диагност читает текст h3 из HTML как ключ. Показываем только аббревиатуру
+# и пояснение рядом, сохраняя идентификаторы в ссылках и форме.
+PRICE_DEFINITIONS = {
+    'CRM для продаж': 'система управления взаимоотношениями с клиентом',
+    'ERP для учёта работ': 'система планирования ресурсов предприятия',
+}
+
+
+def public_price_headings(markup):
+    for key, description in PRICE_DEFINITIONS.items():
+        short, suffix = key.split(' ', 1)
+        heading = f'<h3>{html.escape(key)}</h3>'
+        if markup.count(heading) != 1:
+            raise ValueError(f'Проверьте заголовок «{key}» в каталоге')
+        markup = markup.replace(heading, (
+            f'<hgroup class="rr-price-definition">'
+            f'<h3>{html.escape(short)}<span hidden> {html.escape(suffix)}</span></h3> '
+            f'<p>— {html.escape(description)}</p></hgroup>'
+        )).replace(f'aria-label="Уточнить детали — {html.escape(key)}"',
+                   f'aria-label="Уточнить детали — {html.escape(short)}"')
+    return markup
 
 
 def priced_product_options(markup):
@@ -130,7 +157,7 @@ def priced_product_options(markup):
     if not names:
         raise ValueError('В прайсе нет карточек для формы')
     labels = [html.escape(html.unescape(name.strip())) for name in names]
-    return ''.join(f'<option value="{label}">{label}</option>' for label in labels)
+    return ''.join(f'<option value="{label}">{label.split()[0] if label in PRICE_DEFINITIONS else label}</option>' for label in labels)
 
 
 def read_products(markup):
@@ -438,7 +465,7 @@ def build(out):
     pricing = pricing_with_projects(read_piece('pricing.html'), json.loads(read_piece('projects-in-progress.json')))
     form = read_piece('form.html').replace('{{PRICED_PRODUCT_OPTIONS}}', priced_product_options(pricing))
     pieces = {
-        'PRODUCTS': products_markup, 'PRICING': pricing,
+        'PRODUCTS': products_markup, 'PRICING': public_price_headings(pricing),
         'FAQ': faq_markup, 'FORM': form,
         'LB': read_piece('lb.html'), 'STORES': read_piece('stores.html'),
         'DIAGNOSTIC_PHONE': webp_url('diagnostic-phone'),

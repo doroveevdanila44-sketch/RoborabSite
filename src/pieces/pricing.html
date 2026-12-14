@@ -5,7 +5,7 @@
       <h2 class="t" id="rr-price-title">Каталог <span>решений</span></h2>
     </div>
     <p class="rr-price-intro">Цены указаны за запуск. Сроки считаем с момента, когда согласовали задачу и получили материалы и доступы.</p>
-    <div class="rr-price-filters" hidden role="tablist" aria-label="Направления">
+    <div class="rr-price-filters" data-rr-glass-group data-rr-lens hidden role="tablist" aria-label="Направления">
       <button type="button" role="tab" id="rr-price-filter-crm" aria-controls="rr-price-crm">CRM и ERP</button>
       <button type="button" role="tab" id="rr-price-filter-agents" aria-controls="rr-price-agents">Агенты</button>
       <button type="button" role="tab" id="rr-price-filter-web" aria-controls="rr-price-web">Веб-разработка</button>
@@ -137,7 +137,7 @@
     </div>
   </div>
 </section>
-<dialog id="rr-work-dialog" aria-labelledby="rr-work-service rr-work-count" aria-describedby="rr-work-note">
+<dialog id="rr-work-dialog" aria-labelledby="rr-work-service rr-work-count" aria-describedby="rr-work-start rr-work-note">
   <div class="rr-work-glass">
     <button type="button" data-rr-work-close aria-label="Закрыть" autofocus>
       <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none">
@@ -146,7 +146,11 @@
     </button>
     <p id="rr-work-service"></p>
     <h2 id="rr-work-count"></h2>
-    <p id="rr-work-note"></p>
-    <a id="rr-work-chat" class="btn">Уточнить дату старта</a>
+    <p id="rr-work-start">Ориентировочная дата старта
+      <strong id="rr-work-date"></strong>
+      <span id="rr-work-wait"></span>
+    </p>
+    <p id="rr-work-note">Точную дату согласуем в чате после уточнения конфигурации.</p>
+    <a id="rr-work-chat" class="btn" data-rr-lens data-rr-press>Уточнить дату старта</a>
   </div>
 </dialog>
