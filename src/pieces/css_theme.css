@@ -15,7 +15,8 @@ html,body{background:var(--bg)}
 /* заголовки: тонкий прямой Inter */
 h1.big,h2.t,.product h3,.ditem h3,.cols3 b,.steps h3,.way h3,.cta .box h3,.way .gn,.wm,.hword,.way .bd{font-family:var(--fd);font-style:normal}
 .btn,.lnk,.lab,.tabs button{font-family:var(--f);font-style:normal}
-h1.big{font-weight:400;font-size:clamp(26px,min(5.8vw,8svh),92px);line-height:.98;letter-spacing:.012em}
+:root{--rr-hero-size:clamp(26px,min(5.8vw,8svh),92px)}
+h1.big{font-weight:400;font-size:var(--rr-hero-size);line-height:.98;letter-spacing:.012em}
 h2.t{font-weight:400;font-size:clamp(24px,3.4vw,54px);line-height:1;letter-spacing:.012em}
 .dgrid h2.t{font-size:clamp(22px,2.5vw,40px)}
 .product h3{font-weight:400;font-size:clamp(22px,2.8vw,42px);line-height:1;letter-spacing:.012em}
@@ -180,7 +181,8 @@ h2.t{font-weight:400;font-size:clamp(24px,3.4vw,54px);line-height:1;letter-spaci
 .sheet{overflow-x:clip}
 h1.big{max-width:100%}
 @media(max-width:600px){
-  h1.big{font-size:clamp(23px,min(7.4vw,9svh),38px);line-height:1}
+  :root{--rr-hero-size:clamp(23px,min(7.4vw,9svh),38px)}
+  h1.big{line-height:1}
 }
 .cta .box::after{display:none}
 .way .gn{font-size:clamp(100px,10.5vw,160px);right:.08em;top:-.06em}
@@ -220,7 +222,10 @@ h1.big{max-width:100%}
   .hsub{margin-top:8px;font-size:14px}
   body:has(.cookie-bar) .hero-scroll-cue{--hero-cookie-clearance:0px;left:40px}
 }
-@media(min-width:480px) and (max-height:349px){h1.big{font-size:23px}}
+@media(min-width:480px) and (max-height:349px){:root{--rr-hero-size:23px}}
+@media(max-width:739px),(orientation:landscape) and (max-height:480px){
+  #sheet h2.t{font-size:var(--rr-hero-size)}
+}
 @media(480px <= width <= 744px) and (max-height:540px){
   .hcta{gap:10px;margin-top:10px}
   .hcta .btn{padding:14px 10px;min-height:44px;font-size:clamp(13px,2.25vw,15px);gap:6px}
@@ -429,6 +434,24 @@ html:has(.rr-chat-ready){scroll-padding-bottom:calc(88px + env(safe-area-inset-b
 /* цифры на плашках: сплошной цвет + opacity на элементе, чтобы наслоение глифов не темнило */
 .way .gn{color:#141414;opacity:.07}.way.bl .gn{color:#fff;opacity:.14}.ways>.way:last-child .gn{color:#fff;opacity:.16}
 .ways>.way:first-child .gn{right:.2em}
+
+/* РОБОРАБ простыми словами */
+#what .ways{grid-template-columns:repeat(3,minmax(0,1fr))}
+#what .way{
+  min-height:clamp(138px,13vw,186px);padding:clamp(18px,2vw,28px);
+  border-radius:clamp(24px,2.4vw,34px);justify-content:center
+}
+#what .way h3{margin:0;font-size:clamp(17px,1.75vw,25px)}
+#what .way p{margin-top:10px;max-width:34ch;text-wrap:pretty}
+#what .way.bl{background:var(--blue);box-shadow:0 20px 44px -30px rgb(10 132 255 / 50%)}
+#what .way.bl p{color:#fff}
+#what .way:last-child{background:var(--ink);color:#fff}
+@media(min-width:740px) and (max-width:1100px){#what .way{justify-content:flex-start}}
+@media(max-width:739px){
+  #what .ways{grid-template-columns:1fr}
+  #what .way{min-height:118px;padding:20px 22px}
+  #what .way h3{font-size:20px}
+}
 
 .cta-row{display:flex;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:clamp(28px,3.4vw,48px)}.cta-note{color:var(--mute);font:400 14px/1.4 var(--f)}.dk .cta-note{color:rgba(255,255,255,.7)}.ft nav+nav{margin-top:14px}
 .dk .cta-row .btn{background:var(--lime);color:var(--on-lime);box-shadow:none}.dk .cta-row .btn:hover{background:#fff}
