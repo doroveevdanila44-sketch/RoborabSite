@@ -1159,3 +1159,44 @@ html.rr-work-open{overflow:hidden;overscroll-behavior:none}
   #realty .product-heading h3{font-size:clamp(16px,5.35vw,20px)}
   #realty .btn{padding-inline:16px}
 }
+
+
+/* Сервисы. Два одинаковых ряда, включая зазор после последнего знака. */
+.rr-services-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rr-services-title button{
+  flex:none;width:44px;height:44px;cursor:pointer;display:grid;place-items:center;
+  border:0;border-radius:50%;color:var(--ink);background:rgb(255 255 255 / 68%);
+  box-shadow:inset 0 1px white,0 2px 9px #18284012;-webkit-tap-highlight-color:transparent
+}
+.rr-services-title button[hidden],
+#services:not(.is-paused) button path:last-child,
+#services.is-paused button path:first-child{display:none}
+.rr-services-window{
+  --edge:clamp(20px,6vw,88px);
+  overflow:hidden;overflow:clip;margin-top:clamp(28px,4vw,56px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent)
+}
+#service-logos{
+  display:flex;width:max-content;font-size:clamp(13px,1.45vw,17px);
+  user-select:none;-webkit-user-select:none;pointer-events:none
+}
+#service-logos ul{display:flex;align-items:center;list-style:none;flex:none;margin:0;padding:0}
+#service-logos li{flex:none;margin-inline:2.15em;display:grid;place-items:center}
+#service-logos img{
+  display:block;width:var(--mark);height:3em;object-fit:contain;
+  filter:grayscale(1) brightness(.66) contrast(1.18)
+}
+@keyframes rr-services-pass{to{transform:translate3d(-50%,0,0)}}
+@media(prefers-reduced-motion:no-preference){
+  #services.is-ready #service-logos{animation:rr-services-pass 40s linear infinite}
+  #services.is-ready.is-paused #service-logos{animation-play-state:paused}
+}
+@media(prefers-reduced-motion:reduce), (scripting:none){
+  .rr-services-title button,#service-logos ul[aria-hidden]{display:none}
+  .rr-services-window{-webkit-mask-image:none;mask-image:none}
+  #service-logos{width:100%}
+  #service-logos ul{width:100%;justify-content:center;flex-wrap:wrap;gap:24px 22px}
+  #service-logos li{margin:0;width:min(120px,44%)}
+  #service-logos img{max-width:120px}
+}
