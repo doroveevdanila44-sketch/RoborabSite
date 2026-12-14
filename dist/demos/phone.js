@@ -114,6 +114,10 @@
     if ('ResizeObserver' in window) new ResizeObserver(fit).observe(screen);
     else window.addEventListener('resize', fit);
 
+    // Presentation frames already have their own status bar and controls.
+    // Only their size is managed here. Their DOM belongs to a different origin.
+    if (host.hasAttribute('data-presentation')) continue;
+
     function reload() {
       clearTimeout(checkTimer);
       retry.hidden = true;
