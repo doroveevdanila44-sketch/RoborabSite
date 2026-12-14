@@ -91,6 +91,36 @@ def read_piece(name):
     return (ROOT / 'src' / 'pieces' / name).read_text(encoding='utf-8')
 
 
+def pricing_with_projects(markup, counts):
+    """Показываем ручные счётчики отдельно от сроков, которые читает диагност."""
+    remaining = dict(counts)
+
+    def render_card(match):
+        title = html.unescape(match['title'].strip())
+        count = remaining.pop(title, 0)
+        if type(count) is not int or count < 0:
+            raise ValueError(f'Некорректное число проектов для «{title}»')
+        if not count:
+            return match[0]
+        word = 'проектов'
+        if not 11 <= count % 100 <= 14:
+            if count % 10 == 1:
+                word = 'проект'
+            elif 2 <= count % 10 <= 4:
+                word = 'проекта'
+        label = f'<span class="rr-price-work">В работе {count} {word}</span>'
+        return (match['header'] + '<div class="rr-price-meta">\n'
+                f'            {match["time"]}\n            {label}\n          </div>')
+
+    result = re.sub(
+        r'(?P<header><article class="rr-price-card">\s*<h3>(?P<title>[^<]+)</h3>\s*'
+        r'<p class="rr-price-amount">[^\n]+</p>\s*)(?P<time><p class="rr-price-time">[^\n]+</p>)',
+        render_card, markup)
+    if remaining:
+        raise ValueError(f'Проверьте названия услуг в счётчиках: {", ".join(remaining)}')
+    return result
+
+
 def priced_product_options(markup):
     names = re.findall(r'<article class="rr-price-card(?: [^"]*)?">\s*<h3>(.*?)</h3>', markup, re.S)
     if not names:
@@ -396,7 +426,7 @@ def build(out):
         for question, answer in re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>', faq_markup, re.S)
     ]
     body = read_piece('body.html')
-    pricing = read_piece('pricing.html')
+    pricing = pricing_with_projects(read_piece('pricing.html'), json.loads(read_piece('projects-in-progress.json')))
     form = read_piece('form.html').replace('{{PRICED_PRODUCT_OPTIONS}}', priced_product_options(pricing))
     pieces = {
         'PRODUCTS': products_markup, 'PRICING': pricing,
