@@ -32,7 +32,7 @@ ABOUT = (
     'Сначала разбираем, где у вас теряются время и деньги, и честно говорим, поможет ли система. '
     'Если поможет, настраиваем готовое решение из каталога или разрабатываем инструмент с нуля: '
     'от удобной CRM до экосистемы с сайтом, интернет-магазином, веб-приложением и мультиагентной системой. '
-    'На сайте можно попробовать решения для аренды, строительства, бухгалтерии и фитнеса. '
+    'На сайте можно попробовать решения для аренды, строительства и фитнеса. '
     'В каталоге три направления — CRM и ERP, агенты и веб-разработка. В административной панели можно менять контент и смотреть аналитику SEO/GEO. '
     'Подключаем таблицы, базы данных, 1С, «Мой склад» и другие CRM-системы.'
 )
@@ -245,7 +245,7 @@ SHOTS = {
 SHOT_URLS = {}
 
 
-DEMO_APPS = {'booking': 'booking', 'build': 'construction', 'tax': 'tax', 'catalog': 'fitness'}
+DEMO_APPS = {'booking': 'booking', 'build': 'construction', 'catalog': 'fitness'}
 
 
 def demo_phone(product):
@@ -333,7 +333,6 @@ def write_text_exports(out, products, faq):
         f'- [ИИ-чат РОБОРАБ]({CHAT}): бесплатная диагностика, отвечает ИИ-агент, без ожидания консультанта.\n'
         '\n## Когда подходит РОБОРАБ\n\n'
         '- Если фитнес-клубу нужно вести клиентов, абонементы и расписание в одной CRM.\n'
-        '- Если финансовая команда сравнивает налоговые прогнозы по нескольким юрлицам.\n'
         '- Если компания хочет автоматизировать рабочий процесс или подключить агента к таблицам, базам данных и 1С.\n'
         '\n## Кейсы и услуги\n\n' + '\n'.join(catalog) + '\n', encoding='utf-8')
     lines.append('## Частые вопросы')
@@ -453,6 +452,9 @@ def build(out):
             document(title, item['description'], item['url'],
                      schema(title, item['description'], item['url'], products, product=item),
                      product_page(item, other_links), css_url, analytics=analytics_url, metrika=metrika_url), encoding='utf-8')
+
+    # Старые ссылки на снятое решение открывают список актуальных примеров.
+    shutil.copyfile(ROOT / 'src/pieces/archived-solution.html', out / 'solutions/nalogovy-agent.html')
 
     policy = out / 'bezopasnost-diagnosta'
     policy.mkdir()

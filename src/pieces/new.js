@@ -10,6 +10,22 @@
   /* У недвижимости три самостоятельных кейса внутри одной отрасли. */
   function caseTabs(list) {
     var tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+    // Доли ширины сохраняют точные границы при масштабировании и неравных колонках.
+    var pill = list.id === 'realty-tabs' && 'ResizeObserver' in window;
+    function placePill(tab, animate) {
+      var strip = list.getBoundingClientRect();
+      if (!strip.width) return;
+      var rect = tab.getBoundingClientRect();
+      list.dataset.pill = animate && list.hasAttribute('data-pill') ? 'move' : 'still';
+      list.style.setProperty('--pill-left', (rect.left - strip.left) / strip.width * 100 + '%');
+      list.style.setProperty('--pill-right', (strip.right - rect.right) / strip.width * 100 + '%');
+    }
+    if (pill) {
+      var observer = new ResizeObserver(function() {
+        placePill(list.querySelector('[aria-selected=true]'), false);
+      });
+      tabs.forEach(function(tab) { observer.observe(tab); });
+    }
     function select(tab, updateLink) {
       tabs.forEach(function(item) {
         var active = tab === item;
@@ -19,6 +35,7 @@
         item.setAttribute('aria-selected', String(active));
         item.tabIndex = active ? 0 : -1;
       });
+      if (pill) placePill(tab, updateLink);
       if (updateLink) {
         var panel = document.getElementById(tab.dataset.t);
         var current = panel.querySelector('.product.on') || panel;
