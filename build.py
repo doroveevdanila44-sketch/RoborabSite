@@ -206,8 +206,9 @@ def document(title, description, url, structured_data, body, stylesheet, script=
         })
     head += ''.join(f'<meta name="{name}" content="{html.escape(value)}">\n' for name, value in names.items() if value)
     head += f'<link rel="canonical" href="{html.escape(url)}">\n'
-    head += '<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">\n'
-    head += '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">\n'
+    head += '<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png?v=88-circle">\n'
+    head += '<link rel="manifest" href="/manifest.webmanifest?v=88-circle">\n'
+    head += '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=88-circle">\n'
     head += f'<link rel="stylesheet" href="{stylesheet}">\n'
     head += f'<script type="application/ld+json">{structured_data}</script>\n'
     if 'class="automation-demo"' in body:
@@ -361,12 +362,14 @@ def build(out):
     for _f in ('miratrix.woff2', 'miratrix-OFL.txt', 'inter-cyrillic.woff2', 'inter-latin.woff2', 'inter-OFL.txt'):
         (assets / _f).write_bytes((source_assets / _f).read_bytes())
 
-    def webp_url(name):
-        filename = name + '.webp'
+    def asset_url(filename):
         data = (source_assets / filename).read_bytes()
         (assets / filename).write_bytes(data)
         version = hashlib.sha256(data).hexdigest()[:8]
         return f'/assets/{filename}?v={version}'
+
+    def webp_url(name):
+        return asset_url(name + '.webp')
 
     for _items in SHOTS.values():
         for _name, _caption in _items:
@@ -416,10 +419,9 @@ def build(out):
 
     og = Image.new('RGB', (1200, 630), '#141414')
     with Image.open(assets / 'appicon.webp') as icon:
-        icon.resize((96, 96), Image.Resampling.LANCZOS).save(out / 'favicon.png', optimize=True)
-        icon.resize((180, 180), Image.Resampling.LANCZOS).save(out / 'apple-touch-icon.png', optimize=True)
-        icon.save(out / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
         og.paste(icon.resize((400, 400), Image.Resampling.LANCZOS), (400, 115))
+    for icon_file in (ROOT / 'src/icons').iterdir():
+        shutil.copyfile(icon_file, out / icon_file.name)
     og.save(assets / 'og.jpg', quality=88)
 
     (assets / 'site.css').write_text(css, encoding='utf-8')
@@ -464,6 +466,13 @@ def build(out):
     # Ключ IndexNow: по нему Яндекс и Bing принимают уведомления о новых страницах (.github/workflows/indexnow.yml)
     (out / '665af2143ba99fe7f99397c1db3a14ed.txt').write_text('665af2143ba99fe7f99397c1db3a14ed', encoding='utf-8')
     write_text_exports(out, products, faq)
+    asset_url('roborab-launch.svg')
+    launch_head = (read_piece('launch.html')
+                   .replace('{{LAUNCH_CSS}}', read_piece('launch.css'))
+                   .replace('{{LAUNCH_SCRIPT}}', asset_url('launch.js')))
+    for page in out.rglob('*.html'):
+        markup = page.read_text(encoding='utf-8')
+        page.write_text(markup.replace('</head>', launch_head + '</head>', 1), encoding='utf-8')
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-/* ---------- движение (по мотивам join-way.com) ---------- */
+/* Анимация интерфейса */
 (function(){
   var root = document.documentElement, body = document.body;
   root.classList.add('js');
@@ -59,26 +59,27 @@
   /* столбцы на первом экране растут после заставки */
   var hart = $('.hart');
   function hartGo(){ if (hart) hart.classList.add('go'); }
-  /* заставка: один раз за сессию */
-  if (!reduce) {
-    var seen = false; try { seen = sessionStorage.getItem('rr_splash'); } catch(e) {}
-    if (!seen) {
-      var sp = document.createElement('div'); sp.className = 'splash'; sp.innerHTML = '<i></i>'; body.appendChild(sp);
-      try { sessionStorage.setItem('rr_splash', '1'); } catch(e) {}
-      setTimeout(function(){ sp.classList.add('out'); setTimeout(function(){ sp.remove(); }, 800); hartGo(); }, 1000);
-    }
-    if (seen) setTimeout(hartGo, 200);
+  function revealHero() {
+    setTimeout(hartGo, 200);
     var title = $('#h1');
-    var introStart = seen ? 40 : 1080;
+    if (!title) return;
     title.classList.add('text-intro');
     title.querySelectorAll('.ln').forEach(function(line, i){
       var text = line.firstChild;
-      text.replaceWith(textPart(text.textContent, introStart + i * 90));
+      text.replaceWith(textPart(text.textContent, 40 + i * 90));
     });
     document.querySelectorAll('.hsub,.hcta>a').forEach(function(el, i){
-      el.style.setProperty('--text-delay', (introStart + 440 + i * 80) + 'ms');
+      el.style.setProperty('--text-delay', (480 + i * 80) + 'ms');
       el.classList.add('hero-copy-in');
     });
+  }
+  if (!reduce) {
+    var launch = document.getElementById('rr-launch');
+    if (launch && !launch.hasAttribute('data-revealed')) {
+      document.addEventListener('rr:launch-reveal', revealHero, {once:true});
+    } else {
+      revealHero();
+    }
   }
 
   /* появление блоков снизу */
