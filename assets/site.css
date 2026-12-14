@@ -957,3 +957,34 @@ h1.big{max-width:100%}
 #lead .privacy-choice input{appearance:auto;-webkit-appearance:checkbox;flex:none;width:19px;height:19px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--lime)}
 #lead .privacy-choice a,#lead .privacy-info{color:inherit;text-decoration:underline;text-underline-offset:.2em}
 #lead .privacy-info{font:500 14px/1.4 var(--f)}
+
+/* Примеры для агентств недвижимости */
+#realty-tabs{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  width:min(100%,600px);gap:3px;padding:4px;
+  background:#e6e7ea;border-radius:28px;margin:0 0 clamp(14px,2vw,24px)
+}
+#realty-tabs button{
+  min-height:44px;padding:8px 5px;border:0;border-radius:24px;
+  font:600 clamp(12px,1.45vw,15px)/1.18 var(--f);letter-spacing:-.025em;
+  color:var(--ink);background:transparent;cursor:pointer;text-wrap:balance
+}
+#realty-tabs button[aria-selected=true]{background:#fff;box-shadow:0 2px 7px rgb(20 24 31 / 12%)}
+@media(hover:hover){#realty-tabs button:hover{color:#095bad}}
+#realty>.product{scroll-margin-top:90px}
+#realty .product[hidden],#realty[hidden]{display:none}
+#realty .product-heading h3{overflow-wrap:anywhere;text-wrap:balance}
+#realty .btn{max-width:100%;white-space:normal;text-align:center;line-height:1.25}
+#realty .demo-expand{
+  display:flex;justify-content:center;align-items:center;min-height:44px;
+  font:600 14px/1.3 var(--f);color:#095bad;text-decoration:none
+}
+#realty .demo-expand:hover{text-decoration:underline}
+@media(max-width:380px){
+  #realty-tabs{grid-template-columns:1fr 1.14fr 1.13fr}
+  #realty-tabs button{padding-inline:1px;letter-spacing:-.04em}
+  #cases .tabs button{font-size:13px;gap:5px;padding-inline:8px;justify-content:center}
+  #cases .tabs button i{display:none}
+  #realty .product-heading h3{font-size:clamp(16px,5.35vw,20px)}
+  #realty .btn{padding-inline:16px}
+}
