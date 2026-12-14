@@ -42,7 +42,12 @@ h1.big .ln{display:block;white-space:nowrap}
 h1.big .ln:last-child{padding-left:clamp(0px,11.5vw,210px)}
 .pill{display:inline-block;vertical-align:-.04em;width:1.9em;height:.78em;margin-left:.16em;border-radius:999px;background:transparent}
 .hsub{margin:clamp(16px,2.6vh,34px) 0 0;max-width:34ch;font:400 clamp(16px,1.5vw,22px)/1.4 var(--f);color:var(--mute);letter-spacing:-.01em}
-.hcta{display:flex;align-items:center;gap:clamp(16px,2vw,30px);margin-top:clamp(16px,2.6vh,32px);flex-wrap:wrap}
+.hcta{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;
+  width:max-content;max-width:100%;gap:clamp(16px,2vw,30px);margin-top:clamp(16px,2.6vh,32px)
+}
+.hcta .btn{min-width:0;white-space:normal;text-align:center;text-wrap:balance}
+@media(max-width:744px){.hcta{grid-template-columns:minmax(0,1fr)}}
 .hero-scroll-cue{position:absolute;z-index:2;left:50%;translate:-50% 0;display:grid;place-items:center;
   top:calc(100% - 48px - max(8px,env(safe-area-inset-bottom,0px)) - var(--hero-cookie-clearance,0px));
   top:calc(var(--hero-visible-height,100dvh) + var(--over,0px) - 48px - max(8px,env(safe-area-inset-bottom,0px)) - var(--hero-cookie-clearance,0px));

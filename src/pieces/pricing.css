@@ -1,7 +1,7 @@
 #solution-catalog {scroll-margin-top:40px; padding-block:clamp(36px,5vw,80px);color:var(--ink,#141414)}
 #solution-catalog .rr-price-inner {width:min(calc(100% - 32px),1280px);margin-inline:auto}
 #solution-catalog h2 {margin:0 0 clamp(18px,2.2vw,30px);font:400 clamp(30px,3.4vw,54px)/1.06 var(--fd,Inter,sans-serif);letter-spacing:.012em}
-#solution-catalog h2 span {color:var(--blue,#0957e8)}
+#rr-price-title > span {color:var(--blue,#0a84ff)}
 #solution-catalog .rr-price-filters {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 clamp(16px,2vw,24px)}
 #solution-catalog .rr-price-filters[hidden],#solution-catalog .rr-price-panel[hidden] {display:none}
 #solution-catalog .rr-price-filters button {appearance:none;border:0;border-radius:999px;min-height:44px;padding:9px 17px;background:#eff1f4;color:#141414;font:600 14px/1.2 var(--f,Inter,sans-serif);cursor:pointer}
