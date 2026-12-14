@@ -480,8 +480,10 @@ def build(out):
     css = '\n'.join(read_piece(name) for name in ('new.css', 'css_dialogs.css', 'css_dl.css', 'css_theme.css', 'pricing.css', 'service-logos.css'))
     js = '\n'.join(read_piece(name) for name in ('js_dialogs.js', 'js_reveal.js', 'new.js', 'pricing.js', 'service-logos.js'))
     css = (ROOT / 'design/banner-colors.css').read_text() + '\n' + css
+    # Рамка демо нужна и тогда, когда экранов телефона в основном CSS уже нет.
+    phone_styles = (ROOT / 'demos/phone.css').read_text(encoding='utf-8')
     image_vars = []
-    for name in sorted(set(re.findall(r'var\(--img-([a-z0-9-]+)\b', css + body))):
+    for name in sorted(set(re.findall(r'var\(--img-([a-z0-9-]+)\b', css + body + phone_styles))):
         image_vars.append(f'  --img-{name}:url({webp_url(name)});')
     css = css.replace('{{ASSET_VARS}}', '\n'.join(image_vars))
     css = css.replace('{{WAVES_ON_BLUE}}', wave_uri('rgba(255,255,255,.18)')).replace('{{WAVES_ON_DARK}}', wave_uri('rgba(255,255,255,.07)'))
