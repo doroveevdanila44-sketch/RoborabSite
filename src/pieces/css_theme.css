@@ -387,8 +387,8 @@ html:has(.rr-chat-ready){scroll-padding-bottom:calc(88px + env(safe-area-inset-b
 }
 @media(max-height:620px) and (max-width:600px){
   #rr-chat-panel{padding:0 8px 8px;bottom:max(100% + 6px,var(--keyboard,0px) - var(--chat-bottom) + 6px)}
-  #rr-chat-panel header{margin-bottom:0}
-  #rr-chat-welcome{padding:6px 12px;margin-bottom:6px;font-size:13px;line-height:16px}
+  #rr-chat-panel header{margin-bottom:-8px}
+  #rr-chat-welcome{padding:5px 12px;margin-bottom:6px;font-size:13px;line-height:16px}
   .rr-chat-composer{padding-block:1px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -470,7 +470,7 @@ html:has(.rr-chat-ready){scroll-padding-bottom:calc(88px + env(safe-area-inset-b
 #what .ways{grid-template-columns:repeat(3,minmax(0,1fr))}
 #what .way{
   min-height:clamp(138px,13vw,186px);padding:clamp(18px,2vw,28px);
-  border-radius:clamp(24px,2.4vw,34px);justify-content:center
+  border-radius:clamp(24px,2.4vw,34px);justify-content:flex-start
 }
 /* У Miratrix разные выносы цифр. Компенсируем интервал после последнего знака. */
 #what .gn{font-kerning:none;letter-spacing:calc(-1 * var(--overlap));padding-right:var(--overlap);right:0}
@@ -483,7 +483,6 @@ html:has(.rr-chat-ready){scroll-padding-bottom:calc(88px + env(safe-area-inset-b
 #what .way.bl{background:var(--blue)}
 #what .way.bl p{color:#fff}
 #what .way:last-child{background:var(--ink);color:#fff}
-@media(min-width:740px){#what .way{justify-content:flex-start}}
 @media(max-width:739px){
   #what .ways{grid-template-columns:1fr}
   #what .way{min-height:118px;padding:20px 22px}
