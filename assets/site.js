@@ -469,8 +469,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   });
 })();
 
-/* Подсказка появляется с первой секцией под главным экраном.
-   Пример остаётся на сайте, перейти в чат можно только по клику. */
+/* Подсказка появляется с первой секцией под главным экраном. */
 (() => {
   const widget = document.getElementById('rr-chat-widget');
   const sheet = document.getElementById('sheet');
@@ -480,7 +479,11 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   const key = 'rr-chat-preview-closed';
   try { teaser.hidden = sessionStorage.getItem(key) === '1'; } catch {}
 
+  let timer;
   function collapse() {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', updateGreeting);
+    window.removeEventListener('pageshow', updateGreeting);
     teaser.hidden = true;
     if (teaser.contains(document.activeElement)) launcher.focus({preventScroll:true});
     try { sessionStorage.setItem(key, '1'); } catch {}
@@ -491,11 +494,25 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
         !teaser.hidden && !document.querySelector('dialog[open]')) collapse();
   });
 
-  function show() {
-    const hour = new Date().getHours();
+  // Время берём с устройства посетителя, в том числе при возврате во вкладку.
+  function updateGreeting() {
+    clearTimeout(timer);
+    if (teaser.hidden || document.hidden) return;
+    const now = new Date();
+    const hour = now.getHours();
     const greeting = hour < 5 || hour >= 23 ? 'Доброй ночи' :
       hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
     widget.querySelector('[data-rr-greeting]').textContent = greeting + '! ';
+    const next = new Date(now);
+    next.setHours(hour + 1, 0, 0, 0);
+    timer = setTimeout(updateGreeting, next - now);
+  }
+  function show() {
+    if (!teaser.hidden) {
+      updateGreeting();
+      document.addEventListener('visibilitychange', updateGreeting);
+      window.addEventListener('pageshow', updateGreeting);
+    }
     document.body.classList.add('rr-chat-ready');
     widget.hidden = false;
   }
