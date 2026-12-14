@@ -92,7 +92,7 @@ def read_piece(name):
 
 
 def pricing_with_projects(markup, counts):
-    """Показываем ручные счётчики отдельно от сроков, которые читает диагност."""
+    """Показываем ручные счётчики рядом со ссылками в чат. Сроки внедрения не меняем."""
     remaining = dict(counts)
 
     def render_card(match):
@@ -108,14 +108,18 @@ def pricing_with_projects(markup, counts):
                 word = 'проект'
             elif 2 <= count % 10 <= 4:
                 word = 'проекта'
-        label = f'<span class="rr-price-work">В работе {count} {word}</span>'
-        return (match['header'] + '<div class="rr-price-meta">\n'
-                f'            {match["time"]}\n            {label}\n          </div>')
+        queue = ' data-includes-queue' if count > 2 else ''
+        button = (f'<button type="button" class="rr-price-work" aria-haspopup="dialog" '
+                  f'aria-controls="rr-work-dialog"{queue} hidden>В работе {count} {word}</button>')
+        return (match['header'] + '<div class="rr-price-actions">\n'
+                f'            {match["link"]}\n            {button}\n          </div>'
+                + match['end'])
 
     result = re.sub(
-        r'(?P<header><article class="rr-price-card">\s*<h3>(?P<title>[^<]+)</h3>\s*'
-        r'<p class="rr-price-amount">[^\n]+</p>\s*)(?P<time><p class="rr-price-time">[^\n]+</p>)',
-        render_card, markup)
+        r'(?P<header><article class="rr-price-card">\s*<h3>(?P<title>[^<]+)</h3>'
+        r'(?:(?!</article>).)*?)(?P<link><a class="btn" [^>]+>Уточнить детали</a>)'
+        r'(?P<end>\s*</article>)',
+        render_card, markup, flags=re.S)
     if remaining:
         raise ValueError(f'Проверьте названия услуг в счётчиках: {", ".join(remaining)}')
     return result
