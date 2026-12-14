@@ -11,6 +11,7 @@
   --fit:#5f7d1f;--tax:#0f7f8d;--build:#d4540a;--booking:#141414;--seo:#d62f60;
   --fg:#111514;--f-body:var(--f);--f-display:var(--f);--f-mono:var(--f);--c:min(100% - 32px,1280px);interpolate-size:allow-keywords;color-scheme:light;
   --img-appicon:url(/assets/appicon.webp?v=b57b9d04);
+  --img-iphone-bezel:url(/assets/iphone-bezel.webp?v=9bd3bcbd);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--bg)}
@@ -437,16 +438,16 @@ h2.t{font-weight:400;font-size:clamp(24px,3.4vw,54px);line-height:1;letter-spaci
 .btn{background:var(--violet);color:#fff;font-weight:500;font-size:15px;padding:20px 32px;box-shadow:0 10px 24px -10px rgba(20,20,20,.7);transition:transform .4s var(--ease),background .3s,color .3s,box-shadow .4s}
 .btn:hover{background:var(--lime);color:var(--on-lime)}
 .lnk{font-weight:500}
+.way .lnk{
+  border:0;text-decoration:underline;text-decoration-thickness:1px;
+  text-underline-offset:4px;text-decoration-skip-ink:auto
+}
+.way .lnk:is(:hover,:focus-visible){text-decoration-thickness:2px}
 
-/* Подписи разделов по левому краю сетки. */
-.lab{justify-self:start;align-self:start;padding:0;color:var(--violet);letter-spacing:.1em}
-.lab::before,.lab::after{content:none}
+.sh{grid-template-columns:minmax(0,1fr)}
 @media(max-width:820px){
   #what{margin-inline:8px}
   #what > .c{width:calc(100% - 16px)}
-}
-@media(min-width:821px){
-  .lab{margin-top:clamp(7px,1.7vw - 7px,20px)}
 }
 
 /* первый экран: фиолетовое поле, белый курсив, лаймовое окно */
@@ -717,10 +718,10 @@ h1.big{max-width:100%}
 #rr-chat-widget[hidden],#rr-chat-teaser[hidden]{display:none}
 #rr-chat-launcher{
   display:grid;place-items:center;width:100%;height:var(--chat-size);border-radius:50%;
-  color:#fff;background:linear-gradient(165deg,rgba(255,255,255,.19),transparent 60%),rgb(10 132 255 / 96%);
-  box-shadow:inset 0 1px 1px rgb(255 255 255 / 65%),inset 0 -3px 9px rgb(0 76 173 / 14%),0 5px 18px -5px rgb(0 99 212 / 50%)
+  color:var(--blue)
 }
-#rr-chat-launcher svg{display:block;width:56%;height:auto}
+#rr-chat-launcher svg{display:block;width:54%;height:auto}
+.hcta .rr-ai-stars{width:1.15em;height:1.15em;flex:none}
 #rr-chat-teaser{
   position:absolute;right:0;bottom:calc(100% + 12px);
   width:min(274px,100vw - var(--chat-left) - var(--chat-right));
@@ -730,13 +731,8 @@ h1.big{max-width:100%}
   transform-origin:94% 100%
 }
 #rr-chat-teaser a{display:grid;gap:7px;padding:12px 11px 10px;color:inherit;text-decoration:none;border-radius:inherit}
-.rr-chat-caption{display:flex;align-items:center;gap:9px;margin:0 32px 0 4px;font-size:12px;color:#535f6b}
-.rr-chat-caption b{font-size:12px;letter-spacing:.02em;color:#006ac9}
+.rr-chat-caption{margin:0 32px 0 4px;font-size:14px;font-weight:700;color:#006ac9}
 .rr-chat-hello{margin-inline:4px;text-wrap:pretty}
-.rr-chat-example{
-  justify-self:end;max-width:94%;border-radius:16px 16px 5px 16px;padding:7px 11px;
-  color:#fff;background:linear-gradient(160deg,#087cef,#006bd8);text-wrap:pretty;transform-origin:90% 100%
-}
 #rr-chat-teaser button{
   position:absolute;top:0;right:0;display:grid;place-items:center;width:42px;height:42px;padding:0;
   border:0;background:none;box-shadow:none;color:#56616c;cursor:pointer;border-radius:50%
@@ -749,10 +745,10 @@ h1.big{max-width:100%}
 /* В конце страницы можно прокрутить контакты выше закреплённого чата. */
 .rr-chat-ready .ft{padding-bottom:calc(var(--chat-size) + var(--chat-bottom) + 20px)}
 .rr-chat-ready:has(#rr-chat-teaser:not([hidden])) .ft{
-  padding-bottom:calc(var(--chat-size) + var(--chat-bottom) + clamp(62px,230px - 10vw,182px))
+  padding-bottom:calc(var(--chat-size) + var(--chat-bottom) + clamp(30px,178px - 10vw,134px))
 }
 html:has(.rr-chat-ready){scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-html:has(#rr-chat-widget:not([hidden]) #rr-chat-teaser:not([hidden])){scroll-padding-bottom:min(44vh,300px)}
+html:has(#rr-chat-widget:not([hidden]) #rr-chat-teaser:not([hidden])){scroll-padding-bottom:min(42vh,215px)}
 @media(max-width:699px){
   .rr-chat-ready{
     --chat-size:48px;--chat-right:max(12px,env(safe-area-inset-right,0px));
@@ -762,27 +758,21 @@ html:has(#rr-chat-widget:not([hidden]) #rr-chat-teaser:not([hidden])){scroll-pad
   .rr-chat-ready .cookie-bar p{flex:1 1 auto;white-space:normal;line-height:1.3}
   #rr-chat-widget{font-size:13px;line-height:1.3}
   #rr-chat-teaser a{gap:6px}
-  .rr-chat-caption{font-size:11.5px}
+  .rr-chat-caption{font-size:13px}
   #rr-chat-teaser{width:min(248px,100vw - var(--chat-left) - var(--chat-right))}
 }
 @media(max-height:420px){
   #rr-chat-widget{font-size:12px}
   #rr-chat-teaser a{gap:6px;padding-block:10px}
-  .rr-chat-example{padding-block:6px}
 }
 @media(prefers-reduced-motion:no-preference){
   #rr-chat-launcher{animation:rr-chat-in .36s var(--ease)}
-  #rr-chat-launcher circle{animation:rr-chat-type .55s .18s ease-in-out 2}
-  #rr-chat-launcher circle:nth-child(2){animation-delay:.28s}
-  #rr-chat-launcher circle:nth-child(3){animation-delay:.38s}
   #rr-chat-teaser{animation:rr-chat-in .39s .35s var(--ease) backwards}
-  .rr-chat-example{animation:rr-chat-in .4s 1.4s var(--ease) backwards}
   @keyframes rr-chat-in{from{opacity:0;transform:translateY(7px) scale(.85)}}
-  @keyframes rr-chat-type{50%{transform:translateY(-2px)}}
 }
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){
   #rr-chat-teaser{background:#f5f9fd;-webkit-backdrop-filter:none;backdrop-filter:none}
-  #rr-chat-launcher{background:var(--blue)}
+  #rr-chat-launcher{background:#f5f9fd;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media print{#rr-chat-widget{display:none}}
 
@@ -851,8 +841,9 @@ html:has(#rr-chat-widget:not([hidden]) #rr-chat-teaser:not([hidden])){scroll-pad
 .cta-row{display:flex;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:clamp(28px,3.4vw,48px)}.cta-note{color:var(--mute);font:400 14px/1.4 var(--f)}.dk .cta-note{color:rgba(255,255,255,.7)}.ft nav+nav{margin-top:14px}
 .dk .cta-row .btn{background:var(--lime);color:var(--on-lime);box-shadow:none}.dk .cta-row .btn:hover{background:#fff}
 
-/* Баннер согласия на cookie */
-.cookie-bar{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:9999;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:12px 12px 12px 22px;border-radius:28px;background:rgba(244,246,249,.78);color:#141414;border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);box-shadow:0 10px 34px -12px rgba(10,30,70,.32),inset 0 1px 0 rgba(255,255,255,.6);font:400 14px/1.45 var(--f)}
+/* Одинаковое светлое стекло у сообщения о cookie и кнопки чата. */
+.cookie-bar,.rr-chat-orb{background:rgba(244,246,249,.78);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);box-shadow:0 10px 34px -12px rgba(10,30,70,.32),inset 0 1px 0 rgba(255,255,255,.6)}
+.cookie-bar{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:9999;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:12px 12px 12px 22px;border-radius:28px;color:#141414;font:400 14px/1.45 var(--f)}
 .cookie-bar p{margin:0;flex:1 1 auto;min-width:0}
 .cookie-actions{display:flex;gap:10px;flex:none}
 .cookie-bar button{padding:11px 18px;border:0;border-radius:999px;font:600 14px/1 var(--f);cursor:pointer;transition:background .25s,color .25s}
@@ -907,8 +898,7 @@ html:has(#rr-chat-widget:not([hidden]) #rr-chat-teaser:not([hidden])){scroll-pad
 :is(#realty-tabs,#tabs[data-rr-glass-group],#solution-catalog .rr-price-filters) button[aria-selected=true]{color:white;background:var(--rr-selection-color)}
 :is(#realty-tabs,#tabs[data-rr-glass-group],#solution-catalog .rr-price-filters) button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 :is(#realty-tabs,#tabs[data-rr-glass-group],#solution-catalog .rr-price-filters) [data-rr-glass-selection]{
-  background:linear-gradient(170deg,rgb(255 255 255 / 12%),transparent 60%),var(--rr-selection-color);
-  box-shadow:inset 0 1px 1px rgb(255 255 255 / 55%),0 2px 7px rgb(10 132 255 / 22%)
+  background:var(--rr-selection-color);box-shadow:none
 }
 @media(hover:hover){:is(#realty-tabs,#tabs[data-rr-glass-group],#solution-catalog .rr-price-filters) button[aria-selected=false]:hover{color:#095bad}}
 /* Все три демо сохраняют размеры при смене вкладки. */
@@ -946,20 +936,16 @@ html:has(#rr-chat-widget:not([hidden]) #rr-chat-teaser:not([hidden])){scroll-pad
 }
 @keyframes rr-switch-in{from{opacity:0}}
 
-/* Основные действия и согласование даты. Вторичные кнопки остаются светлыми. */
-:is(#top,#lead,#rr-work-dialog) .btn[data-rr-lens]:not(.hero-cases){
-  background:linear-gradient(168deg,rgb(255 255 255 / 19%),transparent 57%),rgb(10 132 255 / 94%);
-  color:#fff;box-shadow:inset 0 1px 1px rgb(255 255 255 / 64%),inset 0 -3px 8px rgb(0 76 173 / 11%),0 7px 18px -8px rgb(0 117 255 / 54%);
+/* Сплошная заливка основных кнопок, без линзы и бликов. */
+:is(#top,#lead,#rr-work-dialog) .btn[data-rr-press]:not(.hero-cases){
+  background:var(--blue);color:#fff;box-shadow:none;
   -webkit-tap-highlight-color:transparent;transition:scale var(--rr-glass-settle),background-color .18s
 }
 @media(hover:hover){
-  :is(#top,#lead,#rr-work-dialog) .btn[data-rr-lens]:not(.hero-cases):hover{background-color:#0078eb}
+  :is(#top,#lead,#rr-work-dialog) .btn[data-rr-press]:not(.hero-cases):hover{background-color:#0078eb}
 }
 @media(prefers-reduced-motion:reduce){
   :is(#top,#lead,#rr-work-dialog) .btn[data-rr-press]:active{transition:none;scale:none}
-}
-@media(prefers-reduced-transparency:reduce),(forced-colors:active){
-  :is(#top,#lead,#rr-work-dialog) .btn[data-rr-lens]:not(.hero-cases){background:var(--blue);box-shadow:none}
 }
 #realty>.product{scroll-margin-top:90px}
 #realty .product[hidden],#realty[hidden]{display:none}
@@ -1073,7 +1059,7 @@ html.rr-work-open{overflow:hidden;overscroll-behavior:none}
 #rr-work-dialog [data-rr-work-close]:is(:focus-visible,:hover){color:#0064be}
 #rr-work-dialog [data-rr-work-close]:focus-visible svg{transform:scale(1.15);stroke-width:2}
 #rr-work-service{font:550 14px/1.3 var(--f);letter-spacing:-.015em;color:#3d5368;margin:0 34px 0 0;text-wrap:balance}
-#rr-work-count{text-align:center;font:630 clamp(23px,6.4vw,32px)/1.15 var(--f);letter-spacing:-.047em;text-wrap:balance;margin:14px 0 20px}
+#rr-work-count{text-align:left;font:630 clamp(23px,6.4vw,32px)/1.15 var(--f);letter-spacing:-.047em;text-wrap:balance;margin:14px 0 20px}
 #rr-work-start{text-wrap:balance;margin:0 0 16px;display:grid;gap:4px;color:#384453;font:500 14px/1.35 var(--f);letter-spacing:-.012em}
 #rr-work-date{color:#0066c6;font:630 clamp(25px,6.5vw,32px)/1.12 var(--f);letter-spacing:-.045em}
 #rr-work-note{font:450 15px/1.45 var(--f);letter-spacing:-.016em;color:#384453;margin:0 0 22px;text-wrap:pretty}
