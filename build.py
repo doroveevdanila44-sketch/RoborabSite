@@ -386,6 +386,8 @@ def build(out):
         if item['key'] in DEMO_APPS:
             placeholder = '{{DEMO_' + DEMO_APPS[item['key']] + '}}'
             products_markup = products_markup.replace(placeholder, demo_phone(item))
+    # Эти примеры дополняют отраслевые кейсы, без дублирования страниц услуг.
+    products_markup = products_markup.replace('{{AGENCY_CASES}}', read_piece('agency-cases.html').rstrip())
     faq_markup = read_piece('faq.html').replace('{{ABOUT}}', html.escape(ABOUT))
     faq = [
         (html.unescape(question), html.unescape(answer))

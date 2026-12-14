@@ -102,36 +102,68 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   function $(s){ return document.querySelector(s); }
   function clamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-  /* вкладки каталога */
-  var tabs = [].slice.call(document.querySelectorAll('#tabs [role=tab]')), prods = [].slice.call(document.querySelectorAll('#cgrid .product'));
-  function pick(i){
-    var id = tabs[i].dataset.t;
-    prods.forEach(function(p){ p.classList.toggle('on', p.id === id); });
-    var frame = document.getElementById(id).querySelector('.demo-display iframe');
-    if (frame) frame.loading = 'eager';
-    tabs.forEach(function(t, k){ t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
-  }
-  if (tabs.length && tabs.length === prods.length) {
-    tabs.forEach(function(t, i){
-      t.addEventListener('click', function(){ pick(i); });
-      t.addEventListener('keydown', function(e){
-        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
-        e.preventDefault(); var n = (i + d + tabs.length) % tabs.length; pick(n); tabs[n].focus();
+  /* У недвижимости три самостоятельных кейса внутри одной отрасли. */
+  function caseTabs(list) {
+    var tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+    function select(tab, updateLink) {
+      tabs.forEach(function(item) {
+        var active = tab === item;
+        var panel = document.getElementById(item.dataset.t);
+        panel.hidden = !active;
+        panel.classList.toggle('on', active);
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+        if (active) {
+          var frame = panel.querySelector('.demo-display iframe');
+          if (frame) frame.loading = 'eager';
+        }
+      });
+      if (updateLink) {
+        var panel = document.getElementById(tab.dataset.t);
+        var current = panel.querySelector('.product.on') || panel;
+        history.replaceState(history.state, '', '#' + current.id);
+      }
+    }
+    tabs.forEach(function(tab, i) {
+      tab.id = 'case-tab-' + tab.dataset.t;
+      var panel = document.getElementById(tab.dataset.t);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', function() { select(tab, true); });
+      tab.addEventListener('keydown', function(event) {
+        var keys = { ArrowLeft: (i + tabs.length - 1) % tabs.length, ArrowRight: (i + 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+        if (!Object.hasOwn(keys, event.key)) return;
+        event.preventDefault();
+        var next = tabs[keys[event.key]];
+        select(next, true);
+        next.focus();
       });
     });
-    pick(0);
-    var fromHash = function(){
-      var id = location.hash.slice(1);
-      try { id = decodeURIComponent(id); } catch(e) { return; }
+    select(tabs[0]);
+    return function(id) {
+      var tab = tabs.find(function(item) { return item.dataset.t === id; });
+      if (tab) select(tab);
+      return !!tab;
+    };
+  }
+  if ($('#tabs') && $('#realty-tabs')) {
+    var selectIndustry = caseTabs($('#tabs'));
+    var selectRealty = caseTabs($('#realty-tabs'));
+    var fromHash = function() {
+      var id;
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch(e) { return; }
       var service = document.getElementById(id.toLowerCase());
       if (service && service.matches('a[data-service-alias]')) {
         location.replace(service.href);
         return;
       }
-      var k = tabs.findIndex(function(t){ return t.dataset.t === id; });
-      if (k >= 0) pick(k);
+      if (selectRealty(id)) selectIndustry('realty');
+      else if (!selectIndustry(id)) return;
+      // The browser may have tried to scroll while the target was hidden.
+      document.getElementById(id).scrollIntoView({block:'start', behavior:'instant'});
     };
-    window.addEventListener('hashchange', fromHash); fromHash();
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
   }
 
   if (bot) { var hb = document.querySelector('.hart'); if (hb) hb.classList.add('go'); return; }
