@@ -976,6 +976,11 @@ h1.big{max-width:100%}
 #solution-catalog .rr-price-currency{font-family:var(--f,Inter,Arial,sans-serif);font-size:.62em;font-weight:550;letter-spacing:0}
 #solution-catalog .rr-price-card > .btn{align-self:flex-start;margin-top:20px}
 
+#solution-catalog .rr-price-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 20px;margin:0 0 16px}
+#solution-catalog .rr-price-meta .rr-price-time{margin:0}
+#solution-catalog .rr-price-work{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:var(--ink);font:550 14px/1.5 var(--f,Inter,sans-serif);font-variant-numeric:tabular-nums}
+#solution-catalog .rr-price-work::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue,#0a84ff)}
+
 .wm sup{display:inline-block;vertical-align:top;margin:.07em 0 0 .12em;font:500 .22em/1 var(--f);letter-spacing:0;color:#17384e;-webkit-text-fill-color:currentColor}
 #lead .privacy-choice{display:flex;align-items:flex-start;gap:10px;font:500 14px/1.45 var(--f);text-transform:none;letter-spacing:normal}
 #lead .privacy-choice input{appearance:auto;-webkit-appearance:checkbox;flex:none;width:19px;height:19px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--lime)}
