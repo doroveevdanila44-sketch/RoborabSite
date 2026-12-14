@@ -222,7 +222,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
                '.cta .box>div','#lead','#sheet .lab','.dsub','.cols3>div>span','.ditem p','.steps p','.way p',
                '.cta .box p'].join(',');
     var seenP = new Map(), targets = [].slice.call(document.querySelectorAll(sel));
-    var headings = [].slice.call(document.querySelectorAll('#sheet h2.t:not(#rr-price-title),#sheet h3,#sheet .cols3 b'))
+    var headings = [].slice.call(document.querySelectorAll('#sheet h2.t,#sheet h3,#sheet .cols3 b'))
       .filter(function(heading){ return !heading.closest('#cgrid'); });
     headings.forEach(function(heading){
       var walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT), nodes = [], index = 0;
