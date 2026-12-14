@@ -18,10 +18,6 @@
         panel.classList.toggle('on', active);
         item.setAttribute('aria-selected', String(active));
         item.tabIndex = active ? 0 : -1;
-        if (active) {
-          var frame = panel.querySelector('.demo-display iframe');
-          if (frame) frame.loading = 'eager';
-        }
       });
       if (updateLink) {
         var panel = document.getElementById(tab.dataset.t);

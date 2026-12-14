@@ -252,8 +252,9 @@ def demo_phone(product):
     app = DEMO_APPS[product['key']]
     route = '#objects' if app == 'booking' else ''
     title = html.escape(product['name'])
+    status = '<span class="demo-status">В разработке</span>' if app == 'booking' else ''
     return f"""<div class="automation-demo" data-app="{app}">
-      <div class="demo-device"><div class="demo-display">
+      <div class="demo-device">{status}<div class="demo-display">
         <iframe src="/demos/{app}/app.html{route}" title="{title} — демоприложение" loading="eager"
           sandbox="allow-scripts allow-same-origin allow-modals allow-downloads allow-top-navigation-by-user-activation"></iframe>
         <button class="demo-retry" type="button" hidden>Повторить загрузку</button>

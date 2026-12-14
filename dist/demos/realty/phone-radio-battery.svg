@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 67 15" fill="white">
+  <g>
+    <rect x="0" y="9" width="3.3" height="4" rx=".9"/>
+    <rect x="4.5" y="6.5" width="3.3" height="6.5" rx=".9"/>
+    <rect x="9" y="4" width="3.3" height="9" rx=".9"/>
+    <rect x="13.5" y="1.5" width="3.3" height="11.5" rx=".9"/>
+  </g>
+  <path d="M22 5a11 11 0 0 1 14 0m-11.5 3a7.2 7.2 0 0 1 9 0m-6.5 3a3.6 3.6 0 0 1 4 0" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="29" cy="12.7" r="1.15"/>
+  <mask id="charge"><rect x="40.5" y="1.5" width="23.5" height="12" rx="3.6"/><text x="52.25" y="10.9" fill="black" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" text-anchor="middle">100</text></mask>
+  <rect x="40.5" y="1.5" width="23.5" height="12" mask="url(#charge)"/>
+  <path d="M65 5.2c2 0 2 4.6 0 4.6z" opacity=".65"/>
+</svg>
