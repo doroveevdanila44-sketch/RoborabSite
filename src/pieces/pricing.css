@@ -21,12 +21,6 @@
 #solution-catalog.rr-catalog-ready .rr-price-section-title{display:none}
 #solution-catalog .rr-price-panel + .rr-price-panel {margin-top:20px}
 #solution-catalog.rr-catalog-ready .rr-price-panel {margin-top:0}
-@media(min-width:1030px){
-  #solution-catalog #rr-price-agents .rr-price-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
-  #rr-price-agents .rr-price-card{grid-column:span 2}
-  #rr-price-agents .rr-price-card:nth-last-child(-n+2){grid-column:span 3}
-}
-@media(min-width:701px) and (max-width:1029px){#rr-price-agents .rr-price-card:last-child{grid-column:1/-1}}
 @media(max-width:700px){
   #solution-catalog .rr-price-grid{grid-template-columns:minmax(0,1fr)}
   #solution-catalog .rr-price-filters{display:grid;grid-template-columns:auto auto auto;gap:4px}
