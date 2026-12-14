@@ -7,28 +7,27 @@
   mask-image:linear-gradient(90deg,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent)
 }
 #service-logos{
-  display:flex;width:max-content;font-size:clamp(13px,1.45vw,17px);
+  --lap:40s;--entry:calc(var(--lap) * var(--entry-share,.05));
+  display:flex;width:100%;font-size:clamp(13px,1.45vw,17px);
   user-select:none;-webkit-user-select:none;pointer-events:none
 }
-#service-logos ul{display:flex;align-items:center;list-style:none;flex:none;margin:0;padding:0}
+#service-logos ul{display:flex;width:max-content;align-items:center;list-style:none;flex:none;margin:0;padding:0}
 #service-logos li{flex:none;margin-inline:2.15em;display:grid;place-items:center}
 #service-logos img{
   display:block;width:var(--mark);height:3em;object-fit:contain;
   filter:grayscale(1) brightness(.66) contrast(1.18)
 }
-@keyframes rr-services-pass{to{transform:translate3d(-50%,0,0)}}
+@keyframes rr-services-enter{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes rr-services-pass{to{transform:translate3d(-100%,0,0)}}
 @media(prefers-reduced-motion:no-preference){
-  /* Появление относится к окну, поэтому движение ленты не прерывается. */
-  .js .rr-services-window.rv{--ry:8px;transition:none}
-  .js .rr-services-window.rv.in{
-    transition:opacity 1.15s cubic-bezier(.32,0,.22,1),transform 1.15s cubic-bezier(.22,1,.36,1)
-  }
-  #services.is-ready #service-logos{animation:rr-services-pass 40s linear infinite}
+  /* Сначала проезжаем ширину окна, затем каждый список едет на свою ширину. */
+  #services.is-ready:not(.is-running) #service-logos{transform:translate3d(100%,0,0)}
+  #services.is-running #service-logos{animation:rr-services-enter var(--entry) cubic-bezier(.32,.5,.6,.96)}
+  #services.is-running #service-logos ul{animation:rr-services-pass var(--lap) linear var(--entry) infinite}
 }
 @media(prefers-reduced-motion:reduce), (scripting:none){
   #service-logos ul[aria-hidden]{display:none}
   .rr-services-window{-webkit-mask-image:none;mask-image:none}
-  #service-logos{width:100%}
   #service-logos ul{width:100%;justify-content:center;flex-wrap:wrap;gap:24px 22px}
   #service-logos li{margin:0;width:min(120px,44%)}
   #service-logos img{max-width:120px}

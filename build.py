@@ -20,11 +20,11 @@ GA_ID = 'G-52KR1HEXTD'
 # Номер счётчика Яндекс Метрики. Пусто: счётчик не подключается.
 METRIKA_ID = '114254549'
 BRAND = 'РОБОРАБ'
-TITLE = 'РОБОРАБ (roborab): внедрение ИИ в бизнес, бесплатная диагностика в ИИ-чате'
+TITLE = 'РОБОРАБ — ИИ-агенты, CRM и ERP для бизнеса'
 UTP = 'Бесплатная диагностика в ИИ-чате РОБОРАБ: отвечает ИИ-агент, сразу и в любое время, без ожидания консультанта и без обязательств'
 DESCRIPTION = (
-    'РОБОРАБ (roborab): внедрение ИИ для бизнеса. Бесплатная диагностика в ИИ-чате: отвечает ИИ-агент, сразу и в любое время. '
-    'Кейсы по направлениям и каталог решений с ценами и сроками внедрения.'
+    'Разрабатываем ИИ-агентов для звонков и чатов, внедряем CRM и ERP. '
+    'Посмотрите примеры и цены или пройдите бесплатную диагностику в чате РОБОРАБ.'
 )
 ABOUT = (
     'РОБОРАБ (roborab, roborab.com) занимается консалтингом и внедрением искусственного интеллекта для бизнеса и профессий. '
@@ -267,8 +267,8 @@ def document(title, description, url, structured_data, body, stylesheet, script=
         })
     head += ''.join(f'<meta name="{name}" content="{html.escape(value)}">\n' for name, value in names.items() if value)
     head += f'<link rel="canonical" href="{html.escape(url)}">\n'
-    head += '<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">\n'
-    head += '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">\n'
+    head += '<link rel="icon" type="image/png" sizes="120x120" href="/favicon.png?v=roborab-blue-120">\n'
+    head += '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=brand-blue">\n'
     head += f'<link rel="stylesheet" href="{stylesheet}">\n'
     head += f'<script type="application/ld+json">{structured_data}</script>\n'
     if 'class="automation-demo"' in body:
@@ -490,7 +490,7 @@ def build(out):
 
     og = Image.new('RGB', (1200, 630), '#141414')
     with Image.open(assets / 'appicon.webp') as icon:
-        icon.resize((96, 96), Image.Resampling.LANCZOS).save(out / 'favicon.png', optimize=True)
+        icon.resize((120, 120), Image.Resampling.LANCZOS).save(out / 'favicon.png', optimize=True)
         icon.resize((180, 180), Image.Resampling.LANCZOS).save(out / 'apple-touch-icon.png', optimize=True)
         icon.save(out / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
         og.paste(icon.resize((400, 400), Image.Resampling.LANCZOS), (400, 115))

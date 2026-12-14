@@ -2,6 +2,9 @@
 (function(){
   var root = document.documentElement, body = document.body;
   root.classList.add('js');
+  const yaIOS = /YaBrowser|YaApp_iOS/i.test(navigator.userAgent) &&
+    (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  if (yaIOS) root.classList.add('rr-ya-ios');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var bot = !!navigator.webdriver;
   function $(s){ return document.querySelector(s); }
@@ -119,7 +122,7 @@
 
   /* появление блоков снизу */
   if (!reduce && 'IntersectionObserver' in window) {
-    var sel = ['.sh','.rr-services-window','.cols3>div','.ditem','.tabs','.steps li','.way','.faqlist details',
+    var sel = ['.sh','.cols3>div','.ditem','.tabs','.steps li','.way','.faqlist details',
                '.cta .box>div','#lead','#sheet .lab','.dsub','.cols3>div>span','.ditem p','.steps p','.way p',
                '.cta .box p'].join(',');
     var seenP = new Map(), targets = [].slice.call(document.querySelectorAll(sel));
@@ -164,6 +167,18 @@
   root.classList.add('has-backdrop');
   var meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
+  // Если Яндекс отдаёт верхнюю область странице, показываем под ней контент.
+  // Когда область управляется браузером, сохраняем цвет текущего раздела.
+  if (yaIOS) {
+    const syncTop = () => {
+      const edge = getComputedStyle(body, '::after');
+      meta.media = edge.content !== 'none' && parseFloat(edge.height) > 0 ? 'not all' : 'all';
+    };
+    syncTop();
+    window.addEventListener('resize', syncTop);
+    window.addEventListener('pageshow', syncTop);
+    window.matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)').addEventListener?.('change', syncTop);
+  }
   var sheetEl = document.getElementById('sheet'), darks = [].slice.call(document.querySelectorAll('.dk'));
   // Геометрию листа и тёмных блоков считаем один раз (в координатах документа), а не на каждом кадре:
   // чтения getBoundingClientRect после записи стилей заставляли браузер пересчитывать раскладку при каждом шаге прокрутки.
@@ -373,7 +388,7 @@
   });
 })();
 
-/* Приглашение открывается при загрузке. Звёздочки доступны с блока интеграций. */
+/* Приглашение раскрывается из кнопки в разделе интеграций. */
 (() => {
   const widget = document.getElementById('rr-chat-widget');
   if (!widget) return;
@@ -394,14 +409,29 @@
     panel.style.setProperty('--keyboard', Math.max(0, innerHeight - viewport.height - viewport.offsetTop) + 'px');
     panel.style.setProperty('--visible-height', viewport.height + 'px');
   }
-  // Прокрутка меняет только видимость кнопки, даже если открыт черновик.
   const servicesTitle = document.getElementById('services-h');
   let scheduled = false;
+  let showOnEntry = true;
   function syncLauncher() {
     scheduled = false;
-    const bottom = viewport ? viewport.offsetTop + viewport.height : innerHeight;
+    if (widget.hidden) return;
+    // Экранная клавиатура не должна прятать чат во время ввода.
+    const bottom = viewport && !panel.contains(document.activeElement)
+      ? viewport.offsetTop + viewport.height : innerHeight;
     const hide = !servicesTitle || servicesTitle.getBoundingClientRect().top > bottom - 48;
-    if (launcher.hidden !== hide) launcher.hidden = hide;
+    if (launcher.hidden === hide) return;
+    launcher.hidden = hide;
+    if (hide) {
+      hidePanel();
+      return;
+    }
+    if (!showOnEntry) return;
+    const invite = () => {
+      if (!launcher.hidden && panel.hidden && showOnEntry) openPanel(true);
+    };
+    const entrance = launcher.getAnimations?.().find(a => a.animationName === 'rr-orb-in');
+    if (entrance) entrance.finished.then(invite, () => {}); // При быстрой прокрутке анимация отменяется.
+    else invite(); // В том числе когда включено уменьшение движения.
   }
   function scheduleLauncher() {
     if (scheduled) return;
@@ -415,6 +445,7 @@
   viewport?.addEventListener('scroll', scheduleLauncher, {passive:true});
 
   function openPanel(automatic = false) {
+    showOnEntry = true;
     panel.hidden = false;
     launcher.setAttribute('aria-expanded', 'true');
     fitPanel();
@@ -424,11 +455,15 @@
   viewport?.addEventListener('resize', fitPanel);
   viewport?.addEventListener('scroll', fitPanel, {passive:true});
   launcher.addEventListener('click', () => openPanel());
-  // Только крестик закрывает панель. Черновик остаётся в поле.
-  widget.querySelector('[data-rr-chat-close]').addEventListener('click', event => {
+  function hidePanel() {
     panel.hidden = true;
     panel.removeAttribute('data-invitation');
     launcher.setAttribute('aria-expanded', 'false');
+  }
+  // Крестик отменяет приглашение до следующей загрузки. Черновик остаётся.
+  widget.querySelector('[data-rr-chat-close]').addEventListener('click', event => {
+    showOnEntry = false;
+    hidePanel();
     if (event.detail === 0 && !launcher.hidden) launcher.focus({preventScroll:true});
   });
 
@@ -470,9 +505,8 @@
     document.body.classList.add('rr-chat-ready');
     widget.hidden = false;
     syncLauncher();
-    openPanel(true);
   }
-  // Начинаем появление вместе с первым экраном, чтобы оно не прошло под заставкой.
+  // При восстановлении позиции после перезагрузки ждём конца заставки.
   if (document.querySelector('#rr-launch:not([data-revealed])')) {
     document.addEventListener('rr:launch-reveal', revealChat, {once:true});
   } else {
