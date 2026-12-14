@@ -633,6 +633,22 @@ h1.big{max-width:100%}
 }
 
 
+/* Яндекс на iOS. Высота ограничена областью, которую браузер открывает под статусной строкой. */
+@media screen and (orientation:portrait){
+  .rr-ya-ios .htext{padding-top:max(clamp(20px,4vh,40px),env(safe-area-inset-top,0px) + 8px)}
+}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  .rr-ya-ios body::after{
+    content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+    pointer-events:none;z-index:100;background:rgb(255 255 255 / 4%);
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    -webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)
+  }
+  @media(prefers-reduced-transparency:reduce),(forced-colors:active),print{
+    .rr-ya-ios body::after{content:none}
+  }
+}
+
 /* окно первого экрана двигается на композиторе */
 .himg{transform:translateZ(0);contain:paint}
 .htext{will-change:transform,opacity}.hword{will-change:transform,opacity}
@@ -713,7 +729,7 @@ h1.big{max-width:100%}
 }
 #rr-chat-widget[hidden],#rr-chat-widget [hidden]{display:none}
 #rr-chat-widget button{display:flex;align-items:center;justify-content:center;border:0;padding:0;cursor:pointer}
-#rr-chat-launcher{width:100%;height:var(--chat-size);border-radius:50%;color:var(--blue)}
+#rr-chat-launcher{position:relative;z-index:1;width:100%;height:var(--chat-size);border-radius:50%;color:var(--blue)}
 #rr-chat-launcher svg{display:block;width:62%;height:auto}
 #rr-chat-launcher:focus{outline:none}
 #rr-chat-launcher:focus-visible svg{color:var(--ink)}
@@ -722,13 +738,15 @@ h1.big{max-width:100%}
   background:var(--blue);color:#fff;border-radius:20px 20px 20px 6px;
   font:450 15px/1.35 var(--f);letter-spacing:-.015em;transform-origin:left bottom
 }
-#rr-chat-title{font:600 17px/1.14 var(--f);letter-spacing:-.035em;color:#151515}
+#rr-chat-title{font:600 13px/1.2 var(--f);letter-spacing:-.015em;color:#151515}
 #rr-chat-panel{
-  position:absolute;right:0;bottom:max(var(--chat-size) + 12px,var(--keyboard,0px) - var(--chat-bottom) + 12px);
+  --gap:12px;
+  position:absolute;right:0;bottom:max(var(--chat-size) + var(--gap),var(--keyboard,0px) - var(--chat-bottom) + var(--gap));
   width:min(328px,100vw - var(--chat-left) - var(--chat-right));padding:4px 10px 10px;
   max-height:calc(var(--visible-height,100vh) - var(--chat-size) - var(--chat-bottom) - 24px);
   overflow-y:auto;overscroll-behavior:contain;
-  border-radius:32px;transform-origin:94% 100%
+  border-radius:32px;
+  transform-origin:calc(100% - var(--chat-size) / 2) calc(100% + var(--gap) + var(--chat-size) / 2)
 }
 #rr-chat-panel header{display:flex;align-items:center;justify-content:space-between;margin:0 -4px 2px 12px}
 #rr-chat-panel button{border-radius:999px;min-width:44px;min-height:44px;background:none;color:inherit}
@@ -765,28 +783,23 @@ html:has(.rr-chat-ready){scroll-padding-bottom:calc(88px + env(safe-area-inset-b
   .rr-chat-ready .cookie-bar p{flex:1 1 auto;white-space:normal;line-height:1.3}
 }
 .rr-chat-ready:has(#rr-chat-launcher[hidden]) .cookie-bar{right:var(--chat-right)}
-/* На узком экране оставляем место для подсказки прокрутки рядом с диалогом. */
-@media(max-width:759px) and (min-height:541px),(max-width:479px){
-  body:has(#rr-chat-panel:not([hidden])):has(.cookie-bar) .hero-scroll-cue{left:max(28px,50% - 176px)}
-}
-@media(min-width:355px) and (max-width:396px){
-  #rr-chat-panel{width:calc(100vw - var(--chat-right) - 56px)}
-}
-@media(max-width:354px){
-  body:has(#rr-chat-panel:not([hidden])):has(.cookie-bar) .hero-scroll-cue{visibility:hidden}
-}
 @media(max-height:620px) and (max-width:600px){
-  #rr-chat-panel{padding:0 8px 8px;bottom:max(var(--chat-size) + 6px,var(--keyboard,0px) - var(--chat-bottom) + 6px)}
+  #rr-chat-panel{padding:0 8px 8px;--gap:6px}
   #rr-chat-panel header{margin-bottom:-8px}
   #rr-chat-welcome{padding:5px 12px;margin-bottom:6px;font-size:13px;line-height:16px}
   .rr-chat-composer{padding-block:1px}
 }
 @media(prefers-reduced-motion:no-preference){
-  #rr-chat-launcher{animation:rr-chat-in .72s cubic-bezier(.35,0,.2,1) backwards}
-  #rr-chat-panel{animation:rr-chat-in .33s cubic-bezier(.2,.8,.25,1) backwards}
-  #rr-chat-panel[data-invitation]{animation-delay:.34s}
-  #rr-chat-panel[data-invitation] #rr-chat-welcome{animation:rr-chat-in .36s .7s cubic-bezier(.2,.8,.25,1) backwards}
-  @keyframes rr-chat-in{from{opacity:0;transform:translateY(8px) scale(.94)}}
+  #rr-chat-launcher{animation:rr-orb-in .42s cubic-bezier(.22,.8,.24,1) backwards}
+  #rr-chat-panel{animation:rr-panel-in .44s cubic-bezier(.2,.86,.25,1) backwards}
+  #rr-chat-panel[data-invitation] #rr-chat-welcome{animation:rr-message-in .3s .22s ease-out backwards}
+  @keyframes rr-orb-in{from{opacity:0;transform:translateY(8px) scale(.68)}}
+  @keyframes rr-panel-in{
+    from{opacity:0;transform:scale(.08);border-radius:50%}
+    45%{opacity:1}
+    to{opacity:1;transform:scale(1);border-radius:32px}
+  }
+  @keyframes rr-message-in{from{opacity:0;transform:translateY(5px) scale(.96)}}
 }
 @media print{#rr-chat-widget{display:none}}
 
@@ -859,8 +872,7 @@ html:has(.rr-chat-ready){scroll-padding-bottom:calc(88px + env(safe-area-inset-b
   border-radius:clamp(24px,2.4vw,34px);justify-content:flex-start
 }
 /* У Miratrix разные выносы цифр. Компенсируем интервал после последнего знака. */
-#what .gn{font-kerning:none;letter-spacing:calc(-1 * var(--overlap));padding-right:var(--overlap);right:0}
-#what .way:first-child .gn{--overlap:.145em;right:.12em}
+#what .way:not(:first-child) .gn{font-kerning:none;letter-spacing:calc(-1 * var(--overlap));padding-right:var(--overlap);right:0}
 #what .way:nth-child(2) .gn{--overlap:.095em}
 /* У тройки сводим с нулём концы верхней и нижней перекладин. */
 #what .way:last-child .gn{--overlap:calc(.214em + 1px)}
@@ -1126,28 +1138,27 @@ html.rr-work-open{overflow:hidden;overscroll-behavior:none}
   mask-image:linear-gradient(90deg,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent)
 }
 #service-logos{
-  display:flex;width:max-content;font-size:clamp(13px,1.45vw,17px);
+  --lap:40s;--entry:calc(var(--lap) * var(--entry-share,.05));
+  display:flex;width:100%;font-size:clamp(13px,1.45vw,17px);
   user-select:none;-webkit-user-select:none;pointer-events:none
 }
-#service-logos ul{display:flex;align-items:center;list-style:none;flex:none;margin:0;padding:0}
+#service-logos ul{display:flex;width:max-content;align-items:center;list-style:none;flex:none;margin:0;padding:0}
 #service-logos li{flex:none;margin-inline:2.15em;display:grid;place-items:center}
 #service-logos img{
   display:block;width:var(--mark);height:3em;object-fit:contain;
   filter:grayscale(1) brightness(.66) contrast(1.18)
 }
-@keyframes rr-services-pass{to{transform:translate3d(-50%,0,0)}}
+@keyframes rr-services-enter{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes rr-services-pass{to{transform:translate3d(-100%,0,0)}}
 @media(prefers-reduced-motion:no-preference){
-  /* Появление относится к окну, поэтому движение ленты не прерывается. */
-  .js .rr-services-window.rv{--ry:8px;transition:none}
-  .js .rr-services-window.rv.in{
-    transition:opacity 1.15s cubic-bezier(.32,0,.22,1),transform 1.15s cubic-bezier(.22,1,.36,1)
-  }
-  #services.is-ready #service-logos{animation:rr-services-pass 40s linear infinite}
+  /* Сначала проезжаем ширину окна, затем каждый список едет на свою ширину. */
+  #services.is-ready:not(.is-running) #service-logos{transform:translate3d(100%,0,0)}
+  #services.is-running #service-logos{animation:rr-services-enter var(--entry) cubic-bezier(.32,.5,.6,.96)}
+  #services.is-running #service-logos ul{animation:rr-services-pass var(--lap) linear var(--entry) infinite}
 }
 @media(prefers-reduced-motion:reduce), (scripting:none){
   #service-logos ul[aria-hidden]{display:none}
   .rr-services-window{-webkit-mask-image:none;mask-image:none}
-  #service-logos{width:100%}
   #service-logos ul{width:100%;justify-content:center;flex-wrap:wrap;gap:24px 22px}
   #service-logos li{margin:0;width:min(120px,44%)}
   #service-logos img{max-width:120px}
