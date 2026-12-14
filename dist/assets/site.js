@@ -214,9 +214,9 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
 
   /* появление блоков снизу */
   if (!reduce && 'IntersectionObserver' in window) {
-    var sel = ['.sh','.panel-art','.cols3>div','.ditem','.tabs','.steps li','.way','.faqlist details',
+    var sel = ['.sh','.cols3>div','.ditem','.tabs','.steps li','.way','.faqlist details',
                '.cta .box>div','#lead','#sheet .lab','.dsub','.cols3>div>span','.ditem p','.steps p','.way p',
-               '.pilot-copy li','.cta .box p'].join(',');
+               '.cta .box p'].join(',');
     var seenP = new Map(), targets = [].slice.call(document.querySelectorAll(sel));
     var headings = [].slice.call(document.querySelectorAll('#sheet h2.t:not(#rr-price-title),#sheet h3,#sheet .cols3 b'))
       .filter(function(heading){ return !heading.closest('#cgrid'); });
@@ -466,192 +466,54 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
     svg.pauseAnimations();
     if (!reduce) onScreen(svg, function(v){ if (v) svg.unpauseAnimations(); else svg.pauseAnimations(); });
   });
+})();
 
-  /* 5. Чат печатает поверх телефона */
-  (function(){
-    var box = $('#dchat'); if (!box) return;
-    var SCRIPT = [
-      ['bot', 'Расскажите о своём деле. Я на связи круглосуточно и передам суть задачи специалисту. Он напишет вам в удобном мессенджере.'],
-      ['me', 'Сдаю 4 квартиры посуточно, путаюсь в бронях'],
-      ['bot', 'Понял. На скольких площадках объявления?'],
-      ['me', 'Авито и Суточно'],
-      ['bot', 'Подойдёт Букинг-CRM: даты закроются на обеих площадках сами.']
-    ];
-    function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-    function add(who, text){ var d = document.createElement('div'); d.className = 'dmsg' + (who === 'me' ? ' me' : ''); d.textContent = text; box.appendChild(d); fit(); return d; }
-    function fit(){ while (box.children.length > 1 && box.scrollHeight > box.clientHeight + 1) box.firstChild.remove(); }
-    if (reduce) { SCRIPT.forEach(function(m){ add(m[0], m[1]); }); return; }
-    var started = false, live = false;
-    async function play(){
-      for (;;) {
-        box.innerHTML = '';
-        await wait(800);
-        for (var i = 0; i < SCRIPT.length; i++) {
-          while (!live) await wait(400);
-          var who = SCRIPT[i][0], text = SCRIPT[i][1];
-          if (who === 'bot') {
-            var t = document.createElement('div'); t.className = 'dmsg typing'; t.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(t);
-            await wait(1000); t.remove();
-            var d = add(who, '');
-            for (var k = 1; k <= text.length; k++) { d.textContent = text.slice(0, k); fit(); await wait(16); }
-          } else { await wait(600); add(who, text); }
-          await wait(900);
-        }
-        await wait(4000);
-      }
-    }
-    onScreen(box, function(v){ live = v; if (v && !started) { started = true; play(); } }, {threshold: .3});
-  })();
+/* Подсказка появляется с первой секцией под главным экраном.
+   Пример остаётся на сайте, перейти в чат можно только по клику. */
+(() => {
+  const widget = document.getElementById('rr-chat-widget');
+  const sheet = document.getElementById('sheet');
+  if (!widget || !sheet) return;
+  const teaser = widget.querySelector('#rr-chat-teaser');
+  const launcher = widget.querySelector('#rr-chat-launcher');
+  const key = 'rr-chat-preview-closed';
+  try { teaser.hidden = sessionStorage.getItem(key) === '1'; } catch {}
 
-  /* 5б. Блок «Что дальше»: чат становится приложением */
-  (function(){
-    var pc = $('#pc'), box = $('#pchat'), chat = $('#pchatl'), app = $('#papp'), fx = $('#pfx'), dock = $('#pdock');
-    if (!pc || !box || !chat || !app) return;
-    var scr = pc.parentNode, sky = chat.querySelector('.pc-sky'), hdr = app.querySelector('.pc-hdr'), wm = app.querySelector('.pc-wm'), gear = app.querySelector('.pc-gear');
-    var btns = [].slice.call(dock.children);
-    function scale(){ pc.style.setProperty('--k', (scr.clientWidth / 300) || 1); }
-    scale(); if ('ResizeObserver' in window) new ResizeObserver(scale).observe(scr); else addEventListener('resize', scale);
-    var SCRIPT = [
-      ['bot', 'Собрали для вас Фитнес-CRM и подтянули вашу базу клиентов.'],
-      ['card'],
-      ['bot', 'Готовы к запуску бесплатного пилота?'],
-      ['me', 'Да, можете запускать'],
-      ['bot', 'Запускаем.']
-    ];
-    var IO = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.22,1,.36,1)', APPLE = 'cubic-bezier(.32,.72,0,1)';
-    var anims = [], timers = [], rev = null;
-    function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-    function later(f, ms){ timers.push(setTimeout(f, ms)); }
-    function A(el, kf, o){ var a = el.animate(kf, Object.assign({fill:'both', easing:IO}, o)); anims.push(a); return a; }
-    function fit(){
-      while (box.children.length > 1 && box.scrollHeight > box.clientHeight + 1) {
-        var oldest = box.querySelector('.pm:not(.card)');
-        if (!oldest || oldest === box.lastElementChild) break;
-        oldest.remove();
-      }
-    }
-    function add(who, text){
-      var d = document.createElement('div');
-      if (who === 'card') { d.className = 'pm card'; d.innerHTML = '<span class="k">Решение</span><b>Фитнес-CRM</b><small>Ваша база клиентов уже внутри</small>'; }
-      else { d.className = 'pm' + (who === 'me' ? ' u' : ''); d.textContent = text; }
-      box.appendChild(d); fit(); return d;
-    }
-    function rect(el){ var k = parseFloat(pc.style.getPropertyValue('--k')) || 1, r = el.getBoundingClientRect(), p = pc.getBoundingClientRect();
-      return {x:(r.left - p.left) / k, y:(r.top - p.top) / k, w:r.width / k, h:r.height / k}; }
-    function reset(){
-      if (rev) { rev.cancel(); rev = null; }
-      timers.forEach(clearTimeout); timers = [];
-      anims.forEach(function(a){ a.cancel(); }); anims = []; fx.innerHTML = '';
-      pc.querySelectorAll('.pc-morph,.pc > .pm').forEach(function(e){ e.remove(); });
-      scr.classList.remove('light'); box.style.overflow = ''; box.style.zIndex = ''; app.classList.add('pre'); chat.style.visibility = ''; box.innerHTML = '';
-    }
-    if (reduce || !window.RoborabReveal || !pc.animate) { SCRIPT.forEach(function(m){ add(m[0], m[1]); }); app.classList.remove('pre'); chat.style.visibility = 'hidden'; return; }
+  function collapse() {
+    teaser.hidden = true;
+    if (teaser.contains(document.activeElement)) launcher.focus({preventScroll:true});
+    try { sessionStorage.setItem(key, '1'); } catch {}
+  }
+  widget.querySelector('[data-rr-chat-close]').addEventListener('click', collapse);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented && !widget.hidden &&
+        !teaser.hidden && !document.querySelector('dialog[open]')) collapse();
+  });
 
-    // 1. Чат затекает в карточку «Решение»: всё плавно уходит под неё и растворяется внутри
-    function fold(){
-      var card = box.querySelector('.pm.card'), c = rect(card), cx = c.x + c.w / 2, cy = c.y + c.h / 2;
-      box.style.overflow = 'visible'; box.style.zIndex = 3;
-      var away = [].slice.call(chat.querySelectorAll('.pm:not(.card),.pc-tabs,.pc-comp')).map(function(el){
-        var b = rect(el), dx = cx - b.x - b.w / 2, dy = cy - b.y - b.h / 2; return {el:el, b:b, dx:dx, dy:dy, d:Math.hypot(dx, dy)}; });
-      away.sort(function(p, q){ return p.d - q.d; });
-      away.forEach(function(o, i){
-        var sx = Math.min(1, (c.w * .7) / o.b.w), sy = Math.min(1, (c.h * .6) / o.b.h), sc = Math.min(sx, sy);
-        var mid = 'translate(' + (o.dx * .7).toFixed(1) + 'px,' + (o.dy * .7).toFixed(1) + 'px) scale(' + ((1 + sc) / 2).toFixed(3) + ')';
-        var fin = 'translate(' + o.dx.toFixed(1) + 'px,' + o.dy.toFixed(1) + 'px) scale(' + (sc * .8).toFixed(3) + ')';
-        A(o.el, [{offset:0, opacity:1, transform:'none', filter:'blur(0px)'},
-                 {offset:.72, opacity:1, transform:mid, filter:'blur(0px)'},
-                 {offset:.9, opacity:1, transform:fin, filter:'blur(1px)'},
-                 {offset:1, opacity:0, transform:fin, filter:'blur(2px)'}],
-          {duration:1700, delay:250 + i * 190, easing:'cubic-bezier(.45,.05,.25,1)'}); });
-      var last = 250 + (away.length - 1) * 190 + 1700;
-      A(card, [{transform:'scale(1)'}, {transform:'scale(1.025)', offset:.5}, {transform:'scale(1)'}], {duration:1400, delay:last - 1100, easing:'ease-in-out', fill:'none'});
-      A(sky, [{opacity:1}, {opacity:0}], {duration:last - 500, delay:500, easing:IO});
-      later(function(){ scr.classList.add('light'); }, last * .65);
-      return wait(last + 150).then(function(){ return rect(card); });
+  function show() {
+    const hour = new Date().getHours();
+    const greeting = hour < 5 || hour >= 23 ? 'Доброй ночи' :
+      hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
+    widget.querySelector('[data-rr-greeting]').textContent = greeting + '! ';
+    document.body.classList.add('rr-chat-ready');
+    widget.hidden = false;
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      show();
+    }, {rootMargin:'0px 0px -100px 0px'});
+    observer.observe(sheet);
+  } else {
+    function check() {
+      if (sheet.getBoundingClientRect().top > innerHeight - 100) return;
+      window.removeEventListener('scroll', check);
+      show();
     }
-    // 2. Карточка поднимается и становится шапкой: только трансформация, без пересчёта раскладки
-    function grow(c){
-      var card = box.querySelector('.pm.card');
-      var sx = c.w / 300, sy = c.h / 118, R = 22;
-      var m = document.createElement('div'); m.className = 'pc-morph';
-      m.style.cssText = 'left:0;top:0;width:300px;height:118px;transform-origin:0 0;will-change:transform,border-radius;';
-      var txt = card.cloneNode(true);
-      txt.style.cssText = 'position:absolute;z-index:26;left:' + c.x + 'px;top:' + c.y + 'px;width:' + c.w + 'px;height:' + c.h + 'px;margin:0;background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;animation:none';
-      pc.appendChild(m); pc.appendChild(txt);
-      chat.style.visibility = 'hidden';
-      var from = 'translate(' + c.x + 'px,' + c.y + 'px) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
-      var r0 = (R / sx).toFixed(2) + 'px / ' + (R / sy).toFixed(2) + 'px';
-      A(txt, [{opacity:1, filter:'blur(0px)'}, {opacity:0, filter:'blur(5px)'}], {duration:700, easing:'ease-out'});
-      A(m, [
-        {transform:from, borderRadius:r0, backgroundColor:'#eef0f4', boxShadow:'0 6px 22px -10px rgba(10,30,70,.28)'},
-        {backgroundColor:'#e6e9ee', offset:.35},
-        {backgroundColor:'#26282c', offset:.8},
-        {transform:'translate(0px,0px) scale(1,1)', borderRadius:'30px', backgroundColor:'#141414', boxShadow:'0 6px 22px -10px rgba(10,30,70,0)'}
-      ], {duration:1800, delay:100, easing:'cubic-bezier(.65,0,.35,1)'});
-      later(function(){ scr.classList.remove('light'); }, 1150);
-      return wait(1950).then(function(){ app.classList.remove('pre'); app.querySelectorAll('[data-rr-from]').forEach(function(e){ e.style.opacity = 0; }); btns.forEach(function(b){ b.style.opacity = 0; }); app.querySelectorAll('[data-slide],.pc-cb').forEach(function(e){ e.style.opacity = 0; }); m.remove(); txt.remove(); });
-    }
-    // 3. Знак проявляется из размытия, экран собирается: плитки из-за края экрана, тачбар веером
-    function build(){
-      [].slice.call(wm.children).forEach(function(ch, i){
-        A(ch, [{opacity:0, filter:'blur(8px)', transform:'translateY(3px)'}, {opacity:1, filter:'blur(0)', transform:'none'}], {duration:1100, delay:i * 110, easing:'cubic-bezier(.25,.1,.25,1)'}); });
-      A(gear, [{opacity:0, filter:'blur(6px)'}, {opacity:1, filter:'blur(0)'}], {duration:1100, delay:450, easing:'ease-out'});
-      app.querySelectorAll('[data-rr-from]').forEach(function(e){ e.style.opacity = ''; });
-      var K = 1.3, S = RoborabReveal.STEP * K, base = 300 * K - S, EASE = 'cubic-bezier(.45,.05,.25,1)';
-      rev = RoborabReveal.run(app, {delay:base / K, speed:K});
-      app.querySelectorAll('[data-slide]').forEach(function(t){
-        var r = rect(t), dx = t.dataset.slide === 'left' ? -(r.x + r.w + 8) : (300 - r.x + 8);
-        A(t, [{opacity:1, transform:'translateX(' + dx + 'px)'}, {opacity:1, transform:'none'}], {duration:1500 * K, delay:base + (+t.dataset.order) * S, easing:EASE}); });
-      A(app.querySelector('.pc-cb'), [{opacity:0, transform:'translateX(38px)'}, {opacity:1, offset:.12}, {opacity:1, transform:'none'}], {duration:1300 * K, delay:base + 7 * S, easing:EASE});
-      var t0 = base + 3 * S, step = 57;
-      A(btns[0], [{opacity:0, transform:'translateY(30px)'}, {opacity:1, offset:.35}, {opacity:1, transform:'none'}], {duration:1200 * K, delay:t0, easing:EASE});
-      btns.slice(1).forEach(function(b, i){
-        var k = i + 1, hold = t0 + (900 + i * 260) * K, dur = 1300 * K;
-        A(b, [
-          {offset:0, opacity:0, transform:'translateX(' + (-k * step) + 'px)'},
-          {offset:hold / (hold + dur) - .001, opacity:0, transform:'translateX(' + (-k * step) + 'px)'},
-          {offset:hold / (hold + dur), opacity:1, transform:'translateX(' + (-k * step) + 'px)', easing:EASE},
-          {offset:1, opacity:1, transform:'none'}
-        ], {duration:hold + dur, easing:'linear'});
-      });
-      return Promise.all([rev.finished, wait(base + 7 * S + 1300 * K)]);
-    }
-    // 4. Чат остаётся рядом: мягкая волна вокруг его кнопки
-    function ring(){
-      var b = rect(app.querySelector('.pc-cb'));
-      [0, 420].forEach(function(d){ var p = document.createElement('i'); p.className = 'pc-ring'; p.style.left = b.x + 'px'; p.style.top = b.y + 'px'; fx.appendChild(p);
-        A(p, [{opacity:.9, transform:'scale(1)'}, {opacity:0, transform:'scale(2.2)'}], {duration:1700, delay:d, easing:'cubic-bezier(.2,.6,.3,1)'}); });
-      return wait(2000);
-    }
-    var started = false, live = false;
-    async function play(){
-      for (var first = true;; first = false) {
-        if (!first) { chat.style.visibility = ''; chat.style.opacity = 0; }
-        reset();
-        if (!first) { var f = chat.animate([{opacity:0}, {opacity:1}], {duration:800, easing:'ease-out'}); await f.finished; }
-        chat.style.opacity = '';
-        await wait(700);
-        for (var i = 0; i < SCRIPT.length; i++) {
-          while (!live) await wait(400);
-          var who = SCRIPT[i][0], text = SCRIPT[i][1];
-          if (who === 'bot') {
-            var t = document.createElement('div'); t.className = 'pm typing'; t.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(t); fit();
-            await wait(950); t.remove();
-            var d = add(who, '');
-            for (var k = 1; k <= text.length; k++) { d.textContent = text.slice(0, k); fit(); await wait(16); }
-          } else if (who === 'card') { await wait(450); add('card'); }
-          else { await wait(1000); add(who, text); }
-          await wait(who === 'card' ? 1500 : 900);
-        }
-        await wait(700);
-        while (!live) await wait(400);
-        var c = await fold(); await grow(c); await build(); await ring();
-        await wait(6000);
-      }
-    }
-    onScreen(pc, function(v){ live = v; if (v && !started) { started = true; play(); } }, {threshold: .3});
-  })();
-
+    window.addEventListener('scroll', check, {passive:true});
+    check();
+  }
 })();
 
 (() => {
