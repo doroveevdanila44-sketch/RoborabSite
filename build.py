@@ -245,6 +245,11 @@ def document(title, description, url, structured_data, body, stylesheet, script=
         phone_js = hashlib.sha256((ROOT / 'demos/phone.js').read_bytes()).hexdigest()[:8]
         head += f'<link rel="stylesheet" href="/demos/phone.css?v={phone_css}">\n'
         head += f'<script src="/demos/phone.js?v={phone_js}" defer></script>\n'
+    if 'id="realty-tabs"' in body:
+        glass_css = hashlib.sha256((ROOT / 'assets/roborab-glass.css').read_bytes()).hexdigest()[:8]
+        glass_js = hashlib.sha256((ROOT / 'assets/roborab-glass.js').read_bytes()).hexdigest()[:8]
+        head += f'<link rel="stylesheet" href="/assets/roborab-glass.css?v={glass_css}">\n'
+        head += f'<script src="/assets/roborab-glass.js?v={glass_js}" defer></script>\n'
     if script:
         head += f'<script src="{script}" defer></script>\n'
     if analytics:
@@ -390,7 +395,7 @@ def build(out):
     page.write_text(markup, encoding='utf-8')
     (out / 'design').mkdir()
     shutil.copyfile(ROOT / 'design/banner-colors.css', out / 'design/banner-colors.css')
-    for _f in ('miratrix.woff2', 'miratrix-OFL.txt', 'inter-cyrillic.woff2', 'inter-latin.woff2', 'inter-OFL.txt'):
+    for _f in ('roborab-glass.css', 'roborab-glass.js', 'miratrix.woff2', 'miratrix-OFL.txt', 'inter-cyrillic.woff2', 'inter-latin.woff2', 'inter-OFL.txt'):
         (assets / _f).write_bytes((source_assets / _f).read_bytes())
 
     def webp_url(name):
