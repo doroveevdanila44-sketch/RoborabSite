@@ -9,6 +9,8 @@
 #solution-catalog .rr-price-amount{margin:12px 0 7px;color:var(--blue);font:600 clamp(26px,3.1vw,42px)/1.1 var(--f,Inter,sans-serif);letter-spacing:-.055em;white-space:nowrap;font-variant-numeric:tabular-nums}
 #solution-catalog .rr-price-amount small{font-size:.51em;letter-spacing:-.025em;font-weight:550}
 #solution-catalog .rr-price-copy{margin:0 0 22px;max-width:61ch;color:#434447;font:400 15px/1.48 var(--f,Inter,sans-serif)}
+#solution-catalog .rr-price-copy > span{display:block}
+#solution-catalog .rr-price-copy > span + span{margin-top:.55em}
 #solution-catalog .rr-price-includes{border-top:1px solid #14141422;margin:auto 0 0;padding:14px 0 0 17px;list-style:disc;font:450 14px/1.45 var(--f,Inter,sans-serif)}
 #solution-catalog .rr-price-includes li + li{margin-top:7px}
 #solution-catalog .rr-price-includes li::marker{color:#0a84ff}
@@ -51,19 +53,20 @@
 }
 #solution-catalog .rr-price-work[hidden]{display:none}
 #solution-catalog .rr-price-work:focus-visible{color:#0064be;text-decoration-thickness:2px;text-decoration-color:currentColor}
-.rr-work-dot{width:22px;height:22px;display:grid;place-items:center;flex:none;overflow:visible;pointer-events:none}
+/* Оба круга рисуются целиком внутри поля 22 px, с запасом у краёв. */
+.rr-work-dot{position:relative;display:block;flex:0 0 22px;width:22px;height:22px;pointer-events:none}
 .rr-work-dot::before,.rr-work-dot::after{
-  content:"";grid-area:1 / 1;width:7px;height:7px;background:var(--blue);border-radius:50%
+  content:"";position:absolute;inset:0;background:radial-gradient(circle,var(--blue) 3.5px,transparent 4px)
 }
-.rr-work-dot::after{opacity:0}
+.rr-work-dot::after{background:radial-gradient(circle,var(--blue) 8px,transparent 9px);opacity:0}
 @keyframes rr-work-pulse{
-  0%,100%{transform:scale(.98);opacity:.92}
-  45%{transform:scale(1.11);opacity:1}
+  0%,100%{transform:scale(.9);opacity:.92}
+  45%{transform:scale(1);opacity:1}
 }
 @keyframes rr-work-halo{
-  0%{transform:scale(1);opacity:0}
+  0%{transform:scale(.42);opacity:0}
   25%{opacity:.19}
-  85%,100%{transform:scale(2.45);opacity:0}
+  85%,100%{transform:scale(1);opacity:0}
 }
 @media(hover:hover){
   #solution-catalog .rr-price-work:hover{color:#006dcc;text-decoration-color:currentColor}
