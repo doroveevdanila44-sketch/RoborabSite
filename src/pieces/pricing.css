@@ -33,9 +33,93 @@
 #solution-catalog .rr-price-time strong{color:#141414;font-weight:650}
 
 #solution-catalog .rr-price-currency{font-family:var(--f,Inter,Arial,sans-serif);font-size:.62em;font-weight:550;letter-spacing:0}
-#solution-catalog .rr-price-card > .btn{align-self:flex-start;margin-top:20px}
 
-#solution-catalog .rr-price-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 20px;margin:0 0 16px}
-#solution-catalog .rr-price-meta .rr-price-time{margin:0}
-#solution-catalog .rr-price-work{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:var(--ink);font:550 14px/1.5 var(--f,Inter,sans-serif);font-variant-numeric:tabular-nums}
-#solution-catalog .rr-price-work::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue,#0a84ff)}
+/* Компактные действия в карточках, включая карточки без активных проектов. */
+#solution-catalog .rr-price-card{container-type:inline-size}
+#solution-catalog .rr-price-actions{
+  display:flex;align-items:center;flex-wrap:wrap;gap:2px clamp(12px,5cqi,24px);margin-top:18px
+}
+#solution-catalog .rr-price-card > .btn{align-self:flex-start;margin-top:18px}
+#solution-catalog .rr-price-card .btn{
+  min-height:44px;padding:11px 18px;font:600 14px/1.2 var(--f);letter-spacing:-.022em;
+  color:#075eab;background:linear-gradient(155deg,rgba(255,255,255,.6),transparent 65%),rgba(10,132,255,.11);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:inset 0 1px 1px #ffffffec,inset 0 -2px 5px #1374d10c,0 3px 9px #165c9910;
+  transition:background-color .2s,transform .23s var(--ease)
+}
+#solution-catalog .rr-price-work{
+  position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 0 8px 17px;
+  appearance:none;border:0;border-radius:8px;background:transparent;font:500 14px/1.2 var(--f);letter-spacing:-.018em;
+  color:#283746;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums;
+  text-decoration-line:underline;text-decoration-thickness:1px;text-decoration-color:rgb(40 55 70 / 48%);
+  text-underline-offset:4px;text-decoration-skip-ink:auto;transition:color .2s
+}
+#solution-catalog .rr-price-work[hidden]{display:none}
+.rr-price-work::before,.rr-price-work::after{
+  content:"";position:absolute;width:7px;height:7px;left:2px;top:calc(50% - 3.5px);
+  background:var(--blue);border-radius:50%;pointer-events:none
+}
+.rr-price-work::after{opacity:0}
+@keyframes rr-work-pulse{
+  0%,100%{transform:scale(.98);opacity:.92}
+  45%{transform:scale(1.11);opacity:1}
+}
+@keyframes rr-work-halo{
+  0%{transform:scale(1);opacity:0}
+  25%{opacity:.19}
+  85%,100%{transform:scale(2.45);opacity:0}
+}
+@container (max-width:330px){
+  #solution-catalog .rr-price-card .btn{font-size:13px;padding-inline:13px}
+  #solution-catalog .rr-price-work{font-size:13px;padding-left:15px}
+  #solution-catalog .rr-price-actions{column-gap:12px}
+}
+@container (max-width:278px){
+  #solution-catalog .rr-price-card .btn{font-size:12px;padding-inline:9px}
+  #solution-catalog .rr-price-work{font-size:12px;padding-left:14px}
+  #solution-catalog .rr-price-actions{column-gap:9px}
+}
+@media(hover:hover){
+  #solution-catalog .rr-price-card .btn:hover{background-color:rgb(10 132 255 / 20%)}
+  #solution-catalog .rr-price-work:hover{color:#006dcc;text-decoration-color:currentColor}
+}
+html.rr-work-open{overflow:hidden;overscroll-behavior:none}
+#rr-work-dialog{
+  width:min(408px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 40px);
+  padding:0;border:0;border-radius:30px;margin:auto;color:var(--ink);background:transparent;
+  box-shadow:0 24px 90px -18px rgb(16 39 75 / 32%),0 4px 14px rgb(0 40 80 / 7%);
+  overscroll-behavior:contain
+}
+#rr-work-dialog::backdrop{
+  background:rgba(21,45,70,.18);-webkit-backdrop-filter:blur(12px) saturate(.9);backdrop-filter:blur(12px) saturate(.9)
+}
+.rr-work-glass{
+  position:relative;border-radius:inherit;padding:clamp(22px,6vw,32px);
+  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(244,249,255,.57) 66%,rgba(231,243,255,.76)),rgb(255 255 255 / 40%);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
+  box-shadow:inset 0 1px 2px white,inset 0 -2px 5px #ffffffa6
+}
+#rr-work-dialog [data-rr-work-close]{
+  position:absolute;right:10px;top:10px;width:44px;height:44px;padding:0;border:0;display:grid;place-items:center;
+  background:radial-gradient(circle,rgb(36 55 81 / 7%) 49%,transparent 51%);color:#35475a;cursor:pointer;border-radius:50%
+}
+#rr-work-service{font:550 14px/1.3 var(--f);letter-spacing:-.015em;color:#3d5368;margin:0 34px 0 0;text-wrap:balance}
+#rr-work-count{font:630 clamp(23px,6.4vw,32px)/1.15 var(--f);letter-spacing:-.047em;margin:20px 0 10px}
+#rr-work-note{font:450 16px/1.45 var(--f);letter-spacing:-.018em;color:#384453;margin:0 0 22px;text-wrap:pretty}
+#rr-work-chat{
+  min-height:46px;padding:12px 18px;background:var(--blue);color:#fff;
+  font:600 15px/1.2 var(--f);letter-spacing:-.02em;box-shadow:0 6px 18px -7px #0a84ff88;white-space:normal
+}
+@keyframes rr-work-show{from{opacity:0;transform:translateY(6px) scale(.975)}}
+@keyframes rr-work-dim{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+  .rr-price-work::before{animation:rr-work-pulse 2.6s ease-in-out infinite}
+  .rr-price-work::after{animation:rr-work-halo 2.6s ease-out infinite}
+  #solution-catalog .rr-price-card .btn:active,#rr-work-chat:active{transform:scale(.965)}
+  #rr-work-dialog[open]{animation:rr-work-show .24s var(--ease)}
+  #rr-work-dialog[open]::backdrop{animation:rr-work-dim .2s ease-out}
+}
+@media(prefers-reduced-transparency:reduce){
+  .rr-work-glass{background:#f7faff}
+  #rr-work-dialog::backdrop{background:rgb(21 45 70 / 45%);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
