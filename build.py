@@ -270,6 +270,8 @@ def product_page(product, links):
     demo = ''
     if product['key'] in DEMO_APPS:
         demo = f"    <section>\n      <h2>Попробуйте приложение</h2>\n      {demo_phone(product)}\n    </section>\n"
+    elif product['key'] == 'seo':
+        demo = '    <a class="lnk" href="/#admin-panel">Попробовать админ-панель Airlis</a>\n'
     example_heading = 'Пример работы после запуска' if p['status'] else 'Как это выглядит в работе'
     return f"""<body>
 <main class="c solution-page">
