@@ -474,7 +474,6 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   const widget = document.getElementById('rr-chat-widget');
   if (!widget) return;
   const launcher = widget.querySelector('#rr-chat-launcher');
-  const welcome = widget.querySelector('#rr-chat-welcome');
   const panel = widget.querySelector('#rr-chat-panel');
   const form = widget.querySelector('#rr-chat-form');
   const input = widget.querySelector('#rr-chat-input');
@@ -491,34 +490,33 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
     panel.style.setProperty('--keyboard', Math.max(0, innerHeight - viewport.height - viewport.offsetTop) + 'px');
     panel.style.setProperty('--visible-height', viewport.height + 'px');
   }
-  function toggle(open) {
-    welcome.hidden = true;
-    panel.hidden = !open;
-    launcher.setAttribute('aria-expanded', String(open));
-    if (open) {
-      fitPanel();
-      (form.hidden ? full : input).focus({preventScroll:true});
-    } else if (panel.contains(document.activeElement)) {
-      launcher.focus({preventScroll:true});
+  const dismissedKey = 'rr-chat-invitation-dismissed';
+  function dismissed(save = false) {
+    for (const storage of ['localStorage', 'sessionStorage']) {
+      try {
+        if (save) window[storage].setItem(dismissedKey, '1');
+        return window[storage].getItem(dismissedKey) === '1';
+      } catch { /* При запрете хранения чат работает в пределах страницы. */ }
     }
+    return false;
+  }
+  function openPanel(automatic = false) {
+    panel.hidden = false;
+    launcher.setAttribute('aria-expanded', 'true');
+    fitPanel();
+    if (automatic) panel.setAttribute('data-invitation', '');
+    else (form.hidden ? full : input).focus({preventScroll:true});
   }
   viewport?.addEventListener('resize', fitPanel);
   viewport?.addEventListener('scroll', fitPanel, {passive:true});
-  launcher.addEventListener('click', () => toggle(panel.hidden));
-  welcome.querySelector('[data-rr-chat-open]').addEventListener('click', () => toggle(true));
-  welcome.querySelector('[data-rr-chat-dismiss]').addEventListener('click', () => {
-    welcome.hidden = true;
+  launcher.addEventListener('click', () => openPanel());
+  // Только крестик закрывает панель. Черновик остаётся в поле.
+  widget.querySelector('[data-rr-chat-close]').addEventListener('click', () => {
+    panel.hidden = true;
+    panel.removeAttribute('data-invitation');
+    launcher.setAttribute('aria-expanded', 'false');
     launcher.focus({preventScroll:true});
-  });
-  widget.querySelector('[data-rr-chat-close]').addEventListener('click', () => toggle(false));
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
-      if (!welcome.hidden && welcome.contains(document.activeElement)) launcher.focus({preventScroll:true});
-      toggle(false);
-    }
-  });
-  document.addEventListener('pointerdown', event => {
-    if ((!panel.hidden || !welcome.hidden) && !widget.contains(event.target)) toggle(false);
+    dismissed(true);
   });
 
   function updateInput() {
@@ -558,15 +556,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   function revealChat() {
     document.body.classList.add('rr-chat-ready');
     widget.hidden = false;
-    const key = 'rr-chat-welcome-seen';
-    for (const storage of ['localStorage', 'sessionStorage']) {
-      try {
-        if (window[storage].getItem(key)) return;
-        window[storage].setItem(key, '1');
-        welcome.hidden = false;
-        return;
-      } catch { /* Если браузер запретил хранение, кнопка всё равно работает. */ }
-    }
+    if (!dismissed()) openPanel(true);
   }
   // Начинаем появление вместе с первым экраном, чтобы оно не прошло под заставкой.
   if (document.querySelector('#rr-launch:not([data-revealed])')) {
