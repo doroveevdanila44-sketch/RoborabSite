@@ -739,6 +739,7 @@ h1.big{max-width:100%}
   font:450 15px/1.35 var(--f);letter-spacing:-.015em;transform-origin:left bottom
 }
 #rr-chat-title{font:600 13px/1.2 var(--f);letter-spacing:-.015em;color:#151515}
+#rr-chat-title>span{font-size:.75em}
 #rr-chat-panel{
   --gap:12px;
   position:absolute;right:0;bottom:max(var(--chat-size) + var(--gap),var(--keyboard,0px) - var(--chat-bottom) + var(--gap));
