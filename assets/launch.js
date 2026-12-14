@@ -39,7 +39,7 @@
     mark.onerror = () => { if (layer.isConnected) finish(); };
     layer.addEventListener('animationend', finish, {once:true});
     deadline = setTimeout(finish, 3800);
-    mark.src = '/assets/roborab-launch.svg?v=39647cf8' + (restored ? '&visit=' + Date.now() : '');
+    mark.src = '/assets/roborab-launch.svg?v=08481912' + (restored ? '&visit=' + Date.now() : '');
   }
   start(false);
   window.addEventListener('pagehide', () => {
