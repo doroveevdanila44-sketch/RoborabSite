@@ -472,7 +472,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   (function(){
     var box = $('#dchat'); if (!box) return;
     var SCRIPT = [
-      ['bot', 'Расскажите о своём деле: я на связи в любое время, а специалист прочитает переписку и предложит решение.'],
+      ['bot', 'Расскажите о своём деле. Я на связи круглосуточно и передам суть задачи специалисту. Он напишет вам в удобном мессенджере.'],
       ['me', 'Сдаю 4 квартиры посуточно, путаюсь в бронях'],
       ['bot', 'Понял. На скольких площадках объявления?'],
       ['me', 'Авито и Суточно'],
@@ -702,4 +702,36 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   filters.hidden = false;
   selectLinkedTab();
   window.addEventListener('hashchange',selectLinkedTab);
+
+  const dialog = document.getElementById('rr-work-dialog');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+
+  let opener;
+  for (const button of root.querySelectorAll('button.rr-price-work')) {
+    const card = button.closest('.rr-price-card');
+    const service = card.querySelector('h3').textContent.trim();
+    const chat = new URL(card.querySelector('a.btn').href);
+    chat.searchParams.set('msg', 'Когда вы сможете приступить к моему проекту по услуге «' + service + '»?');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      opener = button;
+      dialog.querySelector('#rr-work-service').textContent = service;
+      dialog.querySelector('#rr-work-count').textContent = button.textContent;
+      dialog.querySelector('#rr-work-note').textContent = button.hasAttribute('data-includes-queue')
+        ? 'Здесь учтены и заказы в очереди. Одновременно ведём до двух проектов.'
+        : 'Одновременно ведём до двух проектов. Ближайшую дату старта подскажем в чате.';
+      dialog.querySelector('#rr-work-chat').href = chat.href;
+      dialog.showModal();
+      document.documentElement.classList.add('rr-work-open');
+    });
+  }
+  dialog.querySelector('[data-rr-work-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    document.documentElement.classList.remove('rr-work-open');
+    opener?.focus({preventScroll:true});
+  });
 })();
