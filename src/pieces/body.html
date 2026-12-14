@@ -32,18 +32,18 @@
         <div class="ways">
           <div class="way">
             <span class="gn" aria-hidden="true">01</span>
-            <h3>Консалтинг</h3>
-            <p>Разбираемся, какие задачи в вашей компании можно поручить агенту.</p>
+            <h3>Консалтинг — диагностика</h3>
+            <p>Разбираемся, какие задачи вашей компании можно поручить агенту или автоматизировать с помощью цифровых систем.</p>
           </div>
           <div class="way bl">
             <span class="gn" aria-hidden="true">02</span>
-            <h3>Внедрение</h3>
-            <p>Обучаем агента вашим рабочим процессам.</p>
+            <h3>Внедрение — разработка</h3>
+            <p>Обучаем агента вашим рабочим процессам или разрабатываем систему управления под ваши задачи.</p>
           </div>
           <div class="way">
             <span class="gn" aria-hidden="true">03</span>
             <h3>Результат</h3>
-            <p>Агент выполняет задачи, которые вы ему поручили.</p>
+            <p>Агент или система выполняет задачи, которые вы поручили.</p>
           </div>
         </div>
       </div>
@@ -117,7 +117,7 @@
     <section class="sec" id="cases" aria-labelledby="so-h">
       <div class="c" id="solutions">
         <div class="sh"><h2 class="t" id="so-h">Примеры агентов <span class="blue">и систем управления</span></h2></div>
-        <div class="tabs" role="tablist" aria-label="Примеры по направлениям" id="tabs" data-rr-glass-media="(min-width:821px) and (min-height:501px), (min-width:821px) and (hover:hover) and (pointer:fine)">
+        <div class="tabs" role="tablist" aria-label="Примеры по направлениям" id="tabs" data-rr-lens data-rr-glass-group>
           <span class="tl">Направление</span>
           <button type="button" role="tab" data-t="realty" aria-controls="realty" aria-selected="true">Недвижимость</button>
           <button type="button" role="tab" data-t="build" aria-controls="build" aria-selected="false" tabindex="-1">Строительство</button>
@@ -143,7 +143,7 @@
 
     <section class="sec" id="faq" aria-labelledby="fq-h">
       <div class="c">
-        <div class="sh"><h2 class="t" id="fq-h">Частые вопросы</h2></div>
+        <div class="sh"><h2 class="t" id="fq-h">Частые <span class="blue">вопросы</span></h2></div>
         <div class="faqlist">
 {{FAQ}}
         </div>
@@ -196,20 +196,28 @@
       <path d="M29 20C29.5 26 29.7 26.5 35 27C29.7 27.5 29.5 28 29 34C28.5 28 28.3 27.5 23 27C28.3 26.5 28.5 26 29 20Z"/>
     </svg>
   </button>
+  <div id="rr-chat-welcome" hidden>
+    <button type="button" data-rr-chat-open aria-controls="rr-chat-panel" aria-haspopup="dialog">
+      <strong>Я — РОБОРАБ AI</strong>
+      <span>На связи в любое время.</span>
+    </button>
+    <button type="button" data-rr-chat-dismiss aria-label="Скрыть подсказку">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg>
+    </button>
+  </div>
   <div id="rr-chat-panel" role="dialog" aria-labelledby="rr-chat-title" hidden>
     <header>
-      <b id="rr-chat-title">roborab.ai</b>
+      <b id="rr-chat-title">РОБОРАБ AI</b>
       <button type="button" data-rr-chat-close aria-label="Свернуть чат">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg>
       </button>
     </header>
     <form id="rr-chat-form" autocomplete="off">
-      <label for="rr-chat-input">Что хотите автоматизировать?</label>
       <div class="rr-chat-composer">
         <textarea id="rr-chat-input" class="ym-disable-keys" rows="1" maxlength="1000" enterkeyhint="send"
-                  placeholder="Задайте вопрос" required></textarea>
+                  aria-label="Ваш вопрос" placeholder="Напишите сообщение" required></textarea>
         <button type="submit" aria-label="Продолжить с вопросом" data-rr-press disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
         </button>
       </div>
     </form>
