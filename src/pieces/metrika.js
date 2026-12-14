@@ -10,6 +10,6 @@ ym({{METRIKA_ID}},'init',{webvisor:true,clickmap:true,trackLinks:true,accurateTr
 
 /* цель «chat_click»: переход в чат с любой кнопки */
 document.addEventListener('click',function(e){
-  var a=e.target.closest&&e.target.closest('a[href*="roborab-app.vercel.app"]');
+  var a=e.target.closest&&e.target.closest('a[href*="roborab-app.vercel.app"],a[href^="https://chat.roborab.com/"],#rr-chat-full');
   if(a) ym({{METRIKA_ID}},'reachGoal','chat_click');
 });

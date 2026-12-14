@@ -373,67 +373,99 @@
   });
 })();
 
-/* Подсказка появляется с первой секцией под главным экраном. */
+/* Кнопка видна от раздела «С кем мы работаем» до подвала, в обоих направлениях. */
 (() => {
   const widget = document.getElementById('rr-chat-widget');
-  const sheet = document.getElementById('sheet');
-  if (!widget || !sheet) return;
-  const teaser = widget.querySelector('#rr-chat-teaser');
+  const services = document.getElementById('services');
+  if (!widget || !services) return;
   const launcher = widget.querySelector('#rr-chat-launcher');
-  const key = 'rr-chat-preview-closed';
-  try { teaser.hidden = sessionStorage.getItem(key) === '1'; } catch {}
+  const panel = widget.querySelector('#rr-chat-panel');
+  const form = widget.querySelector('#rr-chat-form');
+  const input = widget.querySelector('#rr-chat-input');
+  const send = form.querySelector('button');
+  const next = widget.querySelector('#rr-chat-next');
+  const question = widget.querySelector('#rr-chat-question');
+  const full = widget.querySelector('#rr-chat-full');
+  const viewport = window.visualViewport;
+  let id;
 
-  let timer;
-  function collapse() {
-    clearTimeout(timer);
-    document.removeEventListener('visibilitychange', updateGreeting);
-    window.removeEventListener('pageshow', updateGreeting);
-    teaser.hidden = true;
-    if (teaser.contains(document.activeElement)) launcher.focus({preventScroll:true});
-    try { sessionStorage.setItem(key, '1'); } catch {}
+  // На iPhone клавиатура уменьшает только видимую область, не высоту документа.
+  function fitPanel() {
+    if (panel.hidden || !viewport) return;
+    panel.style.setProperty('--keyboard', Math.max(0, innerHeight - viewport.height - viewport.offsetTop) + 'px');
+    panel.style.setProperty('--visible-height', viewport.height + 'px');
   }
-  widget.querySelector('[data-rr-chat-close]').addEventListener('click', collapse);
+  function toggle(open) {
+    panel.hidden = !open;
+    launcher.setAttribute('aria-expanded', String(open));
+    if (open) {
+      fitPanel();
+      (form.hidden ? full : input).focus({preventScroll:true});
+    } else if (panel.contains(document.activeElement)) {
+      launcher.focus({preventScroll:true});
+    }
+  }
+  viewport?.addEventListener('resize', fitPanel);
+  viewport?.addEventListener('scroll', fitPanel, {passive:true});
+  launcher.addEventListener('click', () => toggle(panel.hidden));
+  widget.querySelector('[data-rr-chat-close]').addEventListener('click', () => toggle(false));
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.defaultPrevented && !widget.hidden &&
-        !teaser.hidden && !document.querySelector('dialog[open]')) collapse();
+    if (event.key === 'Escape' && !event.defaultPrevented && !panel.hidden &&
+        !document.querySelector('dialog[open]')) toggle(false);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!panel.hidden && !widget.contains(event.target)) toggle(false);
   });
 
-  // Время берём с устройства посетителя, в том числе при возврате во вкладку.
-  function updateGreeting() {
-    clearTimeout(timer);
-    if (teaser.hidden || document.hidden) return;
-    const now = new Date();
-    const hour = now.getHours();
-    const greeting = hour < 5 || hour >= 23 ? 'Доброй ночи' :
-      hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
-    widget.querySelector('[data-rr-greeting]').textContent = greeting + '! ';
-    const next = new Date(now);
-    next.setHours(hour + 1, 0, 0, 0);
-    timer = setTimeout(updateGreeting, next - now);
+  function updateInput() {
+    send.disabled = !input.value.trim();
+    input.style.height = 'auto';
+    input.style.height = input.scrollHeight + 'px';
   }
-  function show() {
-    if (!teaser.hidden) {
-      updateGreeting();
-      document.addEventListener('visibilitychange', updateGreeting);
-      window.addEventListener('pageshow', updateGreeting);
-    }
-    document.body.classList.add('rr-chat-ready');
-    widget.hidden = false;
+  input.addEventListener('input', updateInput);
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (!send.disabled) form.requestSubmit();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = input.value.trim();
+    if (!value || form.hidden) return;
+    if (value !== question.textContent) id = crypto.randomUUID();
+    question.textContent = value;
+    form.hidden = true;
+    next.hidden = false;
+    full.focus({preventScroll:true});
+  });
+  widget.querySelector('[data-rr-chat-edit]').addEventListener('click', () => {
+    next.hidden = true;
+    form.hidden = false;
+    input.focus({preventScroll:true});
+    updateInput();
+  });
+  full.addEventListener('click', () => {
+    // Текст попадает в чат только при переходе. Один id сохраняется и при возврате назад.
+    const url = new URL(document.getElementById('rr-diagnostic').href);
+    url.hash = new URLSearchParams({mini:question.textContent, id});
+    location.assign(url.href);
+  });
+
+  let frame;
+  function syncVisibility() {
+    frame = 0;
+    // Заголовок «С кем мы работаем» должен войти в экран до появления кнопки.
+    const visible = services.getBoundingClientRect().top <= innerHeight - 64;
+    if (visible === !widget.hidden) return;
+    if (!visible && !panel.hidden) toggle(false);
+    widget.hidden = !visible;
+    document.body.classList.toggle('rr-chat-ready', visible);
   }
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      observer.disconnect();
-      show();
-    }, {rootMargin:'0px 0px -100px 0px'});
-    observer.observe(sheet);
-  } else {
-    function check() {
-      if (sheet.getBoundingClientRect().top > innerHeight - 100) return;
-      window.removeEventListener('scroll', check);
-      show();
-    }
-    window.addEventListener('scroll', check, {passive:true});
-    check();
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(syncVisibility);
   }
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule);
+  window.addEventListener('pageshow', schedule);
+  syncVisibility();
 })();
