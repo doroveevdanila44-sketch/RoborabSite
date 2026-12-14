@@ -32,12 +32,12 @@
         <div class="ways">
           <div class="way">
             <span class="gn" aria-hidden="true">01</span>
-            <h3>Консалтинг — диагностика</h3>
+            <h3>Консалтинг</h3>
             <p>Разбираемся, какие задачи вашей компании можно поручить агенту или автоматизировать с помощью цифровых систем.</p>
           </div>
           <div class="way bl">
             <span class="gn" aria-hidden="true">02</span>
-            <h3>Внедрение — разработка</h3>
+            <h3>Разработка</h3>
             <p>Обучаем агента вашим рабочим процессам или разрабатываем систему управления под ваши задачи.</p>
           </div>
           <div class="way">
@@ -196,15 +196,6 @@
       <path d="M29 20C29.5 26 29.7 26.5 35 27C29.7 27.5 29.5 28 29 34C28.5 28 28.3 27.5 23 27C28.3 26.5 28.5 26 29 20Z"/>
     </svg>
   </button>
-  <div id="rr-chat-welcome" hidden>
-    <button type="button" data-rr-chat-open aria-controls="rr-chat-panel" aria-haspopup="dialog">
-      <strong>Я — РОБОРАБ AI</strong>
-      <span>На связи в любое время.</span>
-    </button>
-    <button type="button" data-rr-chat-dismiss aria-label="Скрыть подсказку">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg>
-    </button>
-  </div>
   <div id="rr-chat-panel" role="dialog" aria-labelledby="rr-chat-title" hidden>
     <header>
       <b id="rr-chat-title">РОБОРАБ AI</b>
@@ -213,9 +204,10 @@
       </button>
     </header>
     <form id="rr-chat-form" autocomplete="off">
+      <p id="rr-chat-welcome">Я на связи в любое время.<br>Чем могу помочь?</p>
       <div class="rr-chat-composer">
         <textarea id="rr-chat-input" class="ym-disable-keys" rows="1" maxlength="1000" enterkeyhint="send"
-                  aria-label="Ваш вопрос" placeholder="Напишите сообщение" required></textarea>
+                  aria-label="Ваш вопрос" aria-describedby="rr-chat-welcome" placeholder="Напишите сообщение" required></textarea>
         <button type="submit" aria-label="Продолжить с вопросом" data-rr-press disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
         </button>
