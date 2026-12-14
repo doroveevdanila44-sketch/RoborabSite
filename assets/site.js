@@ -215,7 +215,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
 
   /* появление блоков снизу */
   if (!reduce && 'IntersectionObserver' in window) {
-    var sel = ['.sh','.cols3>div','.ditem','.tabs','.steps li','.way','.faqlist details',
+    var sel = ['.sh','.rr-services-window','.cols3>div','.ditem','.tabs','.steps li','.way','.faqlist details',
                '.cta .box>div','#lead','#sheet .lab','.dsub','.cols3>div>span','.ditem p','.steps p','.way p',
                '.cta .box p'].join(',');
     var seenP = new Map(), targets = [].slice.call(document.querySelectorAll(sel));
@@ -469,7 +469,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   });
 })();
 
-/* Кнопка доступна с первого экрана. Знакомство с агентом не забирает фокус. */
+/* Приглашение открывается при загрузке. Звёздочки доступны с блока интеграций. */
 (() => {
   const widget = document.getElementById('rr-chat-widget');
   if (!widget) return;
@@ -490,16 +490,26 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
     panel.style.setProperty('--keyboard', Math.max(0, innerHeight - viewport.height - viewport.offsetTop) + 'px');
     panel.style.setProperty('--visible-height', viewport.height + 'px');
   }
-  const dismissedKey = 'rr-chat-invitation-dismissed';
-  function dismissed(save = false) {
-    for (const storage of ['localStorage', 'sessionStorage']) {
-      try {
-        if (save) window[storage].setItem(dismissedKey, '1');
-        return window[storage].getItem(dismissedKey) === '1';
-      } catch { /* При запрете хранения чат работает в пределах страницы. */ }
-    }
-    return false;
+  // Прокрутка меняет только видимость кнопки, даже если открыт черновик.
+  const servicesTitle = document.getElementById('services-h');
+  let scheduled = false;
+  function syncLauncher() {
+    scheduled = false;
+    const bottom = viewport ? viewport.offsetTop + viewport.height : innerHeight;
+    const hide = !servicesTitle || servicesTitle.getBoundingClientRect().top > bottom - 48;
+    if (launcher.hidden !== hide) launcher.hidden = hide;
   }
+  function scheduleLauncher() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(syncLauncher);
+  }
+  window.addEventListener('scroll', scheduleLauncher, {passive:true});
+  window.addEventListener('resize', scheduleLauncher);
+  window.addEventListener('pageshow', scheduleLauncher);
+  viewport?.addEventListener('resize', scheduleLauncher);
+  viewport?.addEventListener('scroll', scheduleLauncher, {passive:true});
+
   function openPanel(automatic = false) {
     panel.hidden = false;
     launcher.setAttribute('aria-expanded', 'true');
@@ -511,12 +521,11 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   viewport?.addEventListener('scroll', fitPanel, {passive:true});
   launcher.addEventListener('click', () => openPanel());
   // Только крестик закрывает панель. Черновик остаётся в поле.
-  widget.querySelector('[data-rr-chat-close]').addEventListener('click', () => {
+  widget.querySelector('[data-rr-chat-close]').addEventListener('click', event => {
     panel.hidden = true;
     panel.removeAttribute('data-invitation');
     launcher.setAttribute('aria-expanded', 'false');
-    launcher.focus({preventScroll:true});
-    dismissed(true);
+    if (event.detail === 0 && !launcher.hidden) launcher.focus({preventScroll:true});
   });
 
   function updateInput() {
@@ -556,7 +565,8 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   function revealChat() {
     document.body.classList.add('rr-chat-ready');
     widget.hidden = false;
-    if (!dismissed()) openPanel(true);
+    syncLauncher();
+    openPanel(true);
   }
   // Начинаем появление вместе с первым экраном, чтобы оно не прошло под заставкой.
   if (document.querySelector('#rr-launch:not([data-revealed])')) {
