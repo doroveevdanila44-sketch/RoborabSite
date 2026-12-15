@@ -1,0 +1,61 @@
+/* Одинаковая плашка для вертикальной и горизонтальной компоновок. */
+#agent-offer{scroll-margin-top:clamp(20px,5vh,58px)}
+.agent-card{
+  --radius:clamp(30px,3.4vw,48px);--inset:clamp(12px,1.5vw,20px);
+  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+  align-items:center;gap:clamp(26px,3.2vw,44px);padding:var(--inset);
+  border-radius:var(--radius);color:#fff;background:var(--ink)
+}
+.agent-film{
+  min-width:0;aspect-ratio:16/9;position:relative;overflow:hidden;isolation:isolate;
+  border-radius:calc(var(--radius) - var(--inset));background:#050b18
+}
+.agent-film video{display:block;width:100%;height:100%;object-fit:contain}
+.agent-film :is(button,a){
+  position:absolute;bottom:10px;height:44px;min-width:44px;display:flex;align-items:center;
+  justify-content:center;gap:6px;padding:0;border:0;border-radius:999px;cursor:pointer;
+  background:rgba(20,20,20,.66);color:white;text-decoration:none;
+  font:600 14px/1 var(--f);-webkit-tap-highlight-color:transparent
+}
+.agent-film button[hidden],.agent-play:not(.playing) svg:last-child,.agent-play.playing svg:first-child{display:none}
+.agent-play{left:10px}
+.agent-play svg{width:21px;fill:currentColor}
+.agent-film .agent-uhd{right:10px;padding:0 14px}
+.agent-uhd svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.agent-card :is(a,button):focus-visible{outline-color:#fff}
+@media(hover:hover){.agent-film :is(button,a):hover{background:#141414}}
+.agent-copy{min-width:0;padding:clamp(12px,1.3vw,20px) var(--inset) clamp(12px,1.3vw,20px) 0}
+#agent-offer h2.t{font-size:clamp(30px,3.45vw,47px);line-height:1.04;color:white}
+#agent-offer h2.t>span:not(.text-motion){color:var(--sky)}
+.agent-copy p{margin:18px 0 22px;color:#e0e0e3;font-size:clamp(15px,1.2vw,17px);line-height:1.46;letter-spacing:-.014em;text-wrap:pretty}
+.agent-rate>span{color:#d2d2d6;font:450 14px/1.4 var(--f)}
+.agent-rate>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 16px;margin:3px 0 19px}
+.agent-rate s{color:#b5b5ba;font:450 clamp(18px,1.5vw,22px)/1.2 var(--f);letter-spacing:-.035em;text-decoration-thickness:1.5px}
+.agent-rate strong{font:600 clamp(29px,2.8vw,40px)/1.1 var(--f);letter-spacing:-.05em}
+.agent-rate small{font-size:.56em;font-weight:500;letter-spacing:-.025em}
+.agent-copy .btn{max-width:100%;white-space:normal;text-align:center;line-height:1.1}
+@media(min-width:761px) and (max-width:960px) and (orientation:landscape){
+  .agent-card{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:22px}
+  .agent-copy p{margin:12px 0 15px;line-height:1.4}
+  .agent-rate>div{margin-bottom:14px}
+  .agent-copy .btn{padding-block:16px}
+}
+@media(max-width:960px) and (orientation:portrait),(max-width:760px){
+  .agent-card{grid-template-columns:100%;gap:0;max-width:680px;--inset:10px}
+  .agent-copy{padding:clamp(20px,5vw,32px) clamp(10px,3vw,24px) clamp(12px,3vw,24px)}
+  #agent-offer h2.t{font-size:clamp(25px,8.7vw,42px);line-height:1.1}
+  .agent-copy p{margin:14px 0 18px;font-size:clamp(15px,3.9vw,17px)}
+  .agent-rate>div{column-gap:12px;margin-bottom:18px}
+  .agent-rate s{font-size:clamp(16px,4.6vw,21px)}
+  .agent-rate strong{font-size:clamp(25px,7.5vw,38px)}
+  .agent-copy .btn{width:100%;padding:17px 16px}
+}
+@media(max-width:520px){
+  .agent-film :is(button,a){isolation:isolate;bottom:2px;background:transparent;font-size:12px}
+  .agent-play{left:2px}
+  .agent-film .agent-uhd{right:2px;padding:0 10px;gap:3px}
+  .agent-film :is(button,a)::before{content:"";position:absolute;inset:7px;border-radius:99px;background:rgba(20,20,20,.66);z-index:-1}
+  .agent-film .agent-uhd::before{inset-inline:2px}
+  .agent-play svg{width:17px}
+  .agent-uhd svg{width:14px}
+}
