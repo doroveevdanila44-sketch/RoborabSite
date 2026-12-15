@@ -283,6 +283,14 @@ def document(title, description, url, structured_data, body, stylesheet, script=
         head += f'<script src="/assets/roborab-glass.js?v={glass_js}" defer></script>\n'
     if script:
         head += f'<script src="{script}" defer></script>\n'
+    if 'id="agent-offer"' in body:
+        for ext in ('css', 'js'):
+            asset = f'/assets/services/agent-offer.{ext}'
+            version = hashlib.sha256((ROOT / asset[1:]).read_bytes()).hexdigest()[:8]
+            if ext == 'css':
+                head += f'<link rel="stylesheet" href="{asset}?v={version}">\n'
+            else:
+                head += f'<script src="{asset}?v={version}" defer></script>\n'
     if analytics:
         metrika_attr = f' data-metrika-src="{metrika}"' if metrika else ''
         head += f'<script src="{analytics}"{metrika_attr} defer></script>\n'
