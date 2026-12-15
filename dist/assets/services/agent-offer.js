@@ -17,38 +17,30 @@
   });
 
   const clip = section.querySelector('video');
-  const toggle = section.querySelector('button.agent-play');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let enabled = !motion.matches && !navigator.connection?.saveData;
   let visible = !('IntersectionObserver' in window);
-  function sync() {
-    toggle.classList.toggle('playing', !clip.paused);
-    toggle.setAttribute('aria-label', clip.paused ? 'Воспроизвести ролик' : 'Приостановить ролик');
-  }
+  clip.muted = true;
   function update() {
-    if (visible && enabled && !document.hidden) {
-      clip.play().catch(sync);
-    } else {
+    const active = visible && !document.hidden && !motion.matches;
+    clip.autoplay = active;
+    if (!active) {
       clip.pause();
+    } else if (clip.paused) {
+      // If the browser restricts autoplay, leave the poster until the next gesture.
+      clip.play().catch(() => {});
     }
   }
-  clip.muted = true;
-  clip.addEventListener('play', sync);
-  clip.addEventListener('pause', sync);
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    enabled = clip.paused;
-    update();
-  });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= .25;
+      visible = entry.isIntersecting;
       update();
-    }, {threshold:[0,.25]}).observe(clip);
-  } else update();
+    }).observe(clip);
+  }
+  update();
   document.addEventListener('visibilitychange', update);
-  motion.addEventListener?.('change', () => {
-    enabled = !motion.matches && !navigator.connection?.saveData;
-    update();
-  });
+  document.addEventListener('pointerup', () => {
+    if (clip.paused && visible) update();
+  }, {passive:true});
+  window.addEventListener('pageshow', update);
+  motion.addEventListener?.('change', update);
 })();

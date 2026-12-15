@@ -507,6 +507,19 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   const servicesTitle = document.getElementById('services-h');
   let scheduled = false;
   let showOnEntry = true;
+  // Не перекрываем ролик и цену автоматическим приглашением. Открытый вручную чат остаётся.
+  const offer = document.querySelector('#agent-offer .agent-card');
+  let offerInView = false;
+  if (offer && 'IntersectionObserver' in window) {
+    panel.addEventListener('focusin', () => panel.removeAttribute('data-invitation'));
+    new IntersectionObserver(([entry]) => {
+      offerInView = entry.isIntersecting;
+      if (offerInView && panel.hasAttribute('data-invitation') && !input.value && !form.hidden) {
+        hidePanel();
+      }
+    }, {rootMargin:'0px 0px -64px 0px'}).observe(offer);
+  }
+
   function syncLauncher() {
     scheduled = false;
     if (widget.hidden) return;
@@ -522,7 +535,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
     }
     if (!showOnEntry) return;
     const invite = () => {
-      if (!launcher.hidden && panel.hidden && showOnEntry) openPanel(true);
+      if (!launcher.hidden && panel.hidden && showOnEntry && !offerInView) openPanel(true);
     };
     const entrance = launcher.getAnimations?.().find(a => a.animationName === 'rr-orb-in');
     if (entrance) entrance.finished.then(invite, () => {}); // При быстрой прокрутке анимация отменяется.
