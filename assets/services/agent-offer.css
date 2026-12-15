@@ -39,11 +39,11 @@
   .agent-rate strong{font-size:clamp(28px,8.7vw,40px)}
   .agent-copy .btn{padding:18px 16px}
 }
-.agent-audience,#solution-catalog .rr-rental-audience{
-  display:block;color:#0768c7;font:580 clamp(15px,1.5vw,20px)/1.3 var(--f);
-  letter-spacing:-.025em;white-space:normal;margin-bottom:12px;text-wrap:balance
+.agent-copy .agent-audience{color:#0768c7;font-weight:580}
+#solution-catalog .rr-rental-audience{
+  display:block;color:#0768c7;font:580 15px/1.3 var(--f);
+  letter-spacing:-.025em;white-space:normal;margin-bottom:5px;text-wrap:balance
 }
-#solution-catalog .rr-rental-audience{font-size:15px;margin-bottom:5px}
 .agent-rate .agent-terms,#solution-catalog .rr-rental-terms{
   display:block;color:#59595d;font:400 14px/1.4 var(--f);letter-spacing:-.012em;
   margin-top:8px;white-space:normal;text-wrap:pretty
@@ -51,5 +51,4 @@
 .agent-rate .agent-terms{max-width:36ch}
 @media(max-width:760px){
   .agent-rate .agent-terms{max-width:none}
-  .agent-audience{margin-bottom:9px}
 }
