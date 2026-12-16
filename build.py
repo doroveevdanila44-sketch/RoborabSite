@@ -11,6 +11,7 @@ import shutil
 from tempfile import TemporaryDirectory
 
 from PIL import Image
+from catalog_seo import read_rates, offer, agent_pages
 
 ROOT = Path(__file__).resolve().parent
 SITE = os.environ.get('SITE_URL', 'https://roborab.com').rstrip('/')
@@ -24,22 +25,14 @@ LEGAL_NAME = 'ООО «РОБОРАБ»'
 TAX_ID = '7804723806'
 REGISTRATION_ID = '1267800091404'
 LEGAL_DETAILS = f'{LEGAL_NAME} · ИНН {TAX_ID} · ОГРН {REGISTRATION_ID}'
-TITLE = 'РОБОРАБ — ИИ-агенты, CRM и ERP для бизнеса'
-UTP = 'Бесплатная диагностика в ИИ-чате РОБОРАБ: отвечает ИИ-агент, сразу и в любое время, без ожидания консультанта и без обязательств'
-DESCRIPTION = (
-    'Разрабатываем ИИ-агентов для звонков и чатов, внедряем CRM и ERP. '
-    'Посмотрите примеры и цены или пройдите бесплатную диагностику в чате РОБОРАБ.'
-)
-ABOUT = (
-    'РОБОРАБ (roborab, roborab.com) занимается консалтингом и внедрением искусственного интеллекта для бизнеса и профессий. '
-    'Главное отличие: бесплатная диагностика в ИИ-чате РОБОРАБ. Отвечает ИИ-агент, а не живой консультант, поэтому чат работает сразу и в любое время, без ожидания и без обязательств. '
-    'Сначала разбираем, где у вас теряются время и деньги, и честно говорим, поможет ли система. '
-    'Если поможет, настраиваем готовое решение из каталога или разрабатываем инструмент с нуля: '
-    'от удобной CRM до экосистемы с сайтом, интернет-магазином, веб-приложением и мультиагентной системой. '
-    'На сайте можно попробовать решения для аренды, строительства и фитнеса. '
-    'В каталоге три направления — CRM и ERP, агенты и веб-разработка. В административной панели можно менять контент и смотреть аналитику SEO/GEO. '
-    'Подключаем таблицы, базы данных, 1С, «Мой склад» и другие CRM-системы.'
-)
+TITLE = 'РОБОРАБ — голосовые и чат-агенты, автоматизация бизнеса'
+UTP = 'Бесплатный первичный аудит бизнес-процессов в ИИ-чате РОБОРАБ'
+DESCRIPTION = ('Голосовые ИИ-агенты для входящих и исходящих звонков, чат-агенты для продаж, '
+               'CRM, ERP и веб-разработка. Цены, сроки и бесплатный аудит в ИИ-чате РОБОРАБ.')
+ABOUT = ('РОБОРАБ — российская технологическая компания, специализирующаяся на автоматизации бизнес-процессов, '
+         'разработке голосовых и чат-агентов, CRM, ERP и веб-разработке. '
+         'Компания бесплатно проводит первичный аудит бизнес-процессов в ИИ-чате. '
+         'Агент уточняет задачу и помогает определить, что можно автоматизировать.')
 CHAT = 'https://chat.roborab.com/?lang=ru'
 ORG = {'@id': HOME + '#organization'}
 WEBSITE = {'@id': HOME + '#website'}
@@ -164,8 +157,8 @@ def priced_product_options(markup):
     return ''.join(f'<option value="{label}">{label.split()[0] if label in PRICE_DEFINITIONS else label}</option>' for label in labels)
 
 
-def read_products(markup):
-    details = json.loads(read_piece('solutions.json'))
+def read_products(markup, admin_price):
+    details = json.loads(read_piece('solutions.json').replace('{{ADMIN_PRICE}}', admin_price))
     products = {}
     for key, section in re.findall(r'<section class="product[^"]*" id="([^"]+)">(.*?)</section>', markup, re.S):
         name, tag = re.search(r'<h3>(.*?)</h3><p class="tag">(.*?)</p>', section, re.S).groups()
@@ -176,7 +169,7 @@ def read_products(markup):
         products[key] = {
             **product, 'key': key, 'path': path, 'url': SITE + path, 'name': html.unescape(name),
             'tag': html.unescape(tag), 'chat': html.unescape(re.search(r'<a class="btn" href="([^"]+)"', section)[1]),
-            'status': html.unescape(status[1]) if status else '',
+            'status': 'В разработке' if key == 'booking' else (html.unescape(status[1]) if status else ''),
             'features': [html.unescape(re.sub(r'</?strong>', '', item))
                          for item in re.findall(r'<li>(.*?)</li>', features, re.S)],
         }
@@ -192,16 +185,17 @@ def service(product):
             'image': [SITE + SHOT_URLS[n].split('?')[0] for n, _ in SHOTS.get(product['key'], [])[:3]]}
 
 
-def schema(title, description, url, products, product=None, faq=()):
+def schema(title, description, url, products, product=None, faq=(), rates=None, company=False):
     graph = [
         {'@type': 'Organization', **ORG, 'name': BRAND, 'alternateName': ['RoboRab', 'РОБОРАБ AI'],
          'legalName': LEGAL_NAME, 'taxID': TAX_ID,
          'identifier': {'@type': 'PropertyValue', 'propertyID': 'ОГРН', 'value': REGISTRATION_ID},
-         'disambiguatingDescription': 'Компания РОБОРАБ (roborab, roborab.com): консалтинг и внедрение ИИ для бизнеса и профессий. Бесплатная диагностика в ИИ-чате: отвечает ИИ-агент, сразу и в любое время.', 'slogan': 'Бесплатная диагностика в ИИ-чате, сразу и в любое время',
-         'knowsAbout': ['внедрение искусственного интеллекта', 'ИИ-агенты', 'мультиагентные системы', 'CRM', 'интеграция с 1С', 'SEO и GEO', 'веб-разработка'],
+         'disambiguatingDescription': ABOUT, 'slogan': 'Помогаем зарабатывать больше и выглядеть лучше',
+         'telephone': '+79939878344', 'email': 'roborab.digital@mail.ru',
+         'knowsAbout': ['голосовые ИИ-агенты для входящих и исходящих звонков', 'чат-агенты продаж', 'автоматизация бизнес-процессов', 'внедрение искусственного интеллекта', 'ИИ-агенты', 'мультиагентные системы', 'CRM', 'интеграция с 1С', 'SEO и GEO', 'веб-разработка'],
          'url': HOME, 'logo': HOME + 'assets/appicon.webp', 'description': ABOUT,
-         'contactPoint': {'@type': 'ContactPoint', 'url': CHAT,
-                          'contactType': 'Консультация по внедрению', 'availableLanguage': 'ru'}},
+         'contactPoint': [{'@type': 'ContactPoint', 'telephone': '+79619681437', 'contactType': 'Дальний Восток'}, {'@type': 'ContactPoint', 'url': CHAT,
+                          'contactType': 'Консультация по внедрению', 'availableLanguage': 'ru'}]},
         {'@type': 'WebSite', **WEBSITE, 'name': BRAND, 'alternateName': 'RoboRab',
          'url': HOME, 'inLanguage': 'ru', 'publisher': ORG},
     ]
@@ -247,7 +241,21 @@ def schema(title, description, url, products, product=None, faq=()):
             'serviceType': 'Диагностика внедрения ИИ', 'provider': ORG, 'url': CHAT, 'areaServed': 'RU',
             'description': 'Расскажите о деле ИИ-агенту в чате РОБОРАБ: он отвечает сразу, в любое время, без ожидания консультанта. Разберём, где теряются время и деньги, и честно скажем, поможет ли система. Без обязательств.',
             'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'RUB', 'url': CHAT}})
-    graph.extend([page, main_service])
+    if company:
+        page.update({'@type': 'AboutPage', 'about': ORG, 'mainEntity': ORG})
+        graph = graph[:2] + [page]
+    else:
+        if rates:
+            targets = {item['name']: item['url'] for item in products}
+            main_service['hasOfferCatalog']['itemListElement'] = [
+                offer(name, rate, targets.get(name, HOME + '#solution-catalog'))
+                for name, rate in rates.items()]
+        if product:
+            if not main_service['image']:
+                del main_service['image']
+            if 'rate' in product:
+                main_service['offers'] = offer(product['name'], product['rate'], url)
+        graph.extend([page, main_service])
     return json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('<', '\\u003c')
 
 
@@ -346,17 +354,19 @@ def demo_phone(product):
 def product_page(product, links):
     p = {key: html.escape(value) for key, value in product.items() if isinstance(value, str)}
     features = '\n'.join(f'        <li>{html.escape(item)}</li>' for item in product['features'])
-    badge = f'    <span class="product-status">{p["status"]}</span>\n' if p['status'] else ''
+    badge = f'    <span class="product-status">{p["status"]}</span>\n' if p['status'] and product['key'] not in DEMO_APPS else ''
     feature_heading = 'Что планируем' if p['status'] else 'Возможности'
     demo = ''
-    if product['key'] in DEMO_APPS:
+    if product['key'] in ('voice-agent', 'chat-agent'):
+        demo = '    <a class="lnk" href="/#calls-chat">Пример звонков и переписки с гостями</a>\n'
+    elif product['key'] in DEMO_APPS:
         demo = f"    <section>\n      <h2>Попробуйте приложение</h2>\n      {demo_phone(product)}\n    </section>\n"
     elif product['key'] == 'seo':
         demo = '    <a class="lnk" href="/#admin-panel">Попробовать админ-панель Airlis</a>\n'
     example_heading = 'Пример работы после запуска' if p['status'] else 'Как это выглядит в работе'
     return f"""<body>
 <main class="c solution-page">
-  <nav aria-label="Навигация"><a class="lnk" href="/">РОБОРАБ</a> <a class="lnk" href="/#cases">Примеры</a> <a class="lnk" href="/#solution-catalog">Каталог решений</a></nav>
+  <nav aria-label="Навигация"><a class="lnk" href="/company/">О компании</a> <a class="lnk" href="/">РОБОРАБ</a> <a class="lnk" href="/#cases">Примеры</a> <a class="lnk" href="/#solution-catalog">Каталог решений</a></nav>
   <article>
 {badge}    <h1>{p['title']}</h1>
     <p class="intro-copy">{p['description']}</p>
@@ -392,10 +402,13 @@ def solution_links(products):
     )
 
 
-def write_text_exports(out, products, faq):
+def write_text_exports(out, products, faq, rates):
+    pricing = '## Стоимость запуска и сроки\n\n' + '\n'.join(
+        f'- {name} — {rate["terms"]}' for name, rate in rates.items())
+    contacts = f'[О компании и реквизиты]({HOME}company/) · Москва +7 993 987 8344 · Дальний Восток +7 961 968 14 37 · roborab.digital@mail.ru'
     catalog = []
     catalog_link = f'[Каталог решений с ценами и сроками]({HOME}#solution-catalog)'
-    lines = [f'# {BRAND}', f'Юридическое лицо: {LEGAL_DETAILS}.', f'> {ABOUT}', f'[Официальный сайт]({HOME})', catalog_link, '## Кейсы и услуги']
+    lines = [f'# {BRAND}', f'Юридическое лицо: {LEGAL_DETAILS}.', f'> {ABOUT}', f'[Официальный сайт]({HOME})', catalog_link, contacts, pricing, '## Кейсы и услуги']
     for item in products:
         link = f'[{item["title"]}]({item["url"]})'
         if item['status']:
@@ -412,9 +425,10 @@ def write_text_exports(out, products, faq):
         f'- [Обзор решений и FAQ]({HOME}llms-full.txt): текстовая версия.\n'
         f'- [ИИ-чат РОБОРАБ]({CHAT}): бесплатная диагностика, отвечает ИИ-агент, без ожидания консультанта.\n'
         '\n## Когда подходит РОБОРАБ\n\n'
+        '- Если нужно принимать звонки, отвечать в чатах и передавать заявки в CRM.\n'
         '- Если фитнес-клубу нужно вести клиентов, абонементы и расписание в одной CRM.\n'
         '- Если компания хочет автоматизировать рабочий процесс или подключить агента к таблицам, базам данных и 1С.\n'
-        '\n## Кейсы и услуги\n\n' + '\n'.join(catalog) + '\n', encoding='utf-8')
+        f'\n{contacts}\n\n{pricing}\n\n## Кейсы и услуги\n\n' + '\n'.join(catalog) + '\n', encoding='utf-8')
     lines.append('## Частые вопросы')
     for question, answer in faq:
         lines.extend([f'### {question}', answer])
@@ -464,14 +478,25 @@ def build(out):
     pair_version = hashlib.sha256(pair_data).hexdigest()[:8]
 
     products_markup = read_piece('products.html')
-    products = read_products(products_markup + read_piece('services.html'))
+    rates = read_rates(read_piece('pricing.html'))
+    admin_price = rates['Административная панель']['label']
+    products = read_products(products_markup + read_piece('services.html').replace('{{ADMIN_PRICE}}', admin_price), admin_price)
+    agents = list(agent_pages(SITE, rates))
+    products = agents + products
+    for product in products:
+        if product['key'] == 'seo':
+            product['rate'] = rates['Административная панель']
+        if product['key'] == 'web':
+            product['features'].extend(f"{name} — {rates[name]['terms']}" for name in ('Сайт', 'Интернет-магазин', 'Мобильное приложение'))
     for item in products:
         if item['key'] in DEMO_APPS:
             placeholder = '{{DEMO_' + DEMO_APPS[item['key']] + '}}'
             products_markup = products_markup.replace(placeholder, demo_phone(item))
     # Эти примеры дополняют отраслевые кейсы, без дублирования страниц услуг.
     products_markup = products_markup.replace('{{AGENCY_CASES}}', read_piece('agency-cases.html').rstrip())
-    faq_markup = read_piece('faq.html').replace('{{ABOUT}}', html.escape(ABOUT))
+    chat_price = rates['Чат-агент продаж']['label']
+    voice_price = rates['Агент входящих звонков']['label']
+    faq_markup = read_piece('faq.html').replace('{{CHAT_PRICE}}', chat_price).replace('{{VOICE_PRICE}}', voice_price).replace('{{ABOUT}}', html.escape(ABOUT))
     faq = [
         (html.unescape(question), html.unescape(answer))
         for question, answer in re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>', faq_markup, re.S)
@@ -480,6 +505,8 @@ def build(out):
     pricing = pricing_with_projects(read_piece('pricing.html'), json.loads(read_piece('projects-in-progress.json')))
     form = read_piece('form.html').replace('{{PRICED_PRODUCT_OPTIONS}}', priced_product_options(pricing))
     pieces = {
+        'CHAT_PRICE': chat_price, 'VOICE_PRICE': voice_price,
+        'AGENT_LINKS': ''.join(f'<a href="{item["path"]}">{item["title"]}</a>' for item in agents),
         'PRODUCTS': products_markup, 'PRICING': public_price_headings(pricing),
         'SERVICE_LOGOS': read_piece('service-logos.html').rstrip(),
         'FAQ': faq_markup, 'FORM': form,
@@ -525,7 +552,7 @@ def build(out):
     css_url = '/assets/site.css?v=' + hashlib.sha256(css.encode()).hexdigest()[:8]
     js_url = '/assets/site.js?v=' + hashlib.sha256(js.encode()).hexdigest()[:8]
     (out / 'index.html').write_text(
-        document(TITLE, DESCRIPTION, HOME, schema(TITLE, DESCRIPTION, HOME, products, faq=faq),
+        document(TITLE, DESCRIPTION, HOME, schema(TITLE, DESCRIPTION, HOME, products, faq=faq, rates=rates),
                  body, css_url, js_url, analytics_url, metrika_url), encoding='utf-8')
 
     (out / 'solutions').mkdir()
@@ -537,6 +564,18 @@ def build(out):
                      schema(title, item['description'], item['url'], products, product=item),
                      product_page(item, other_links), css_url, analytics=analytics_url, metrika=metrika_url), encoding='utf-8')
 
+    company = out / 'company'
+    company.mkdir()
+    title = 'ООО «РОБОРАБ» — о компании, контакты и реквизиты'
+    url = HOME + 'company/'
+    description = f'{LEGAL_DETAILS}. Голосовые и чат-агенты, автоматизация бизнеса, CRM, ERP и веб-разработка. Контакты и бесплатный аудит.'
+    contacts = re.search(r'<address id="footer-contacts".*?</address>', body, re.S)[0]
+    company_body = read_piece('company.html').replace('{{ABOUT}}', html.escape(ABOUT)).replace(
+        '{{CONTACTS}}', contacts).replace('{{LEGAL}}', LEGAL_DETAILS).replace('{{LINKS}}', solution_links(products))
+    (company / 'index.html').write_text(document(title, description, url,
+        schema(title, description, url, products, company=True), company_body, css_url,
+        analytics=analytics_url, metrika=metrika_url), encoding='utf-8')
+
     # Старые ссылки на снятое решение открывают список актуальных примеров.
     shutil.copyfile(ROOT / 'src/pieces/archived-solution.html', out / 'solutions/nalogovy-agent.html')
 
@@ -547,10 +586,17 @@ def build(out):
         legal_page = out / slug
         legal_page.mkdir()
         shutil.copyfile(ROOT / f'src/pieces/{slug}.html', legal_page / 'index.html')
-    urls = [HOME, *(item['url'] for item in products), HOME + 'bezopasnost-diagnosta/',
+    urls = [HOME, HOME + 'company/', *(item['url'] for item in products), HOME + 'bezopasnost-diagnosta/',
             HOME + 'privacy/', HOME + 'consent/']
     today = __import__('datetime').date.today().isoformat()
-    urls_xml = ''.join(f'  <url><loc>{html.escape(url)}</loc><lastmod>{today}</lastmod></url>\n' for url in urls)
+    previous = ROOT / 'dist/sitemap.xml'
+    dates = dict(re.findall(r'<loc>(.*?)</loc><lastmod>(.*?)</lastmod>', previous.read_text())) if previous.exists() else {}
+    def modified(url):
+        path = url[len(HOME):]
+        file = path + ('index.html' if not path or path.endswith('/') else '.html')
+        old = ROOT / 'dist' / file
+        return dates.get(url, today) if old.exists() and old.read_bytes() == (out / file).read_bytes() else today
+    urls_xml = ''.join(f'  <url><loc>{html.escape(url)}</loc><lastmod>{modified(url)}</lastmod></url>\n' for url in urls)
     (out / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -559,7 +605,7 @@ def build(out):
         f'User-agent: *\nAllow: /\n\nSitemap: {HOME}sitemap.xml\n', encoding='utf-8')
     # Ключ IndexNow: по нему Яндекс и Bing принимают уведомления о новых страницах (.github/workflows/indexnow.yml)
     (out / '665af2143ba99fe7f99397c1db3a14ed.txt').write_text('665af2143ba99fe7f99397c1db3a14ed', encoding='utf-8')
-    write_text_exports(out, products, faq)
+    write_text_exports(out, products, faq, rates)
 
 
 if __name__ == '__main__':
