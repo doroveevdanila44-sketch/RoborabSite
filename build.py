@@ -588,6 +588,19 @@ def build(out):
         shutil.copyfile(ROOT / f'src/pieces/{slug}.html', legal_page / 'index.html')
     urls = [HOME, HOME + 'company/', *(item['url'] for item in products), HOME + 'bezopasnost-diagnosta/',
             HOME + 'privacy/', HOME + 'consent/']
+    # Layero uses the root 404.html for missing files. Keep redirects exact.
+    shutil.copyfile(ROOT / 'src/pieces/404.html', out / '404.html')
+    redirects = {'/index.html': '/', '/chat': CHAT, '/chat.html': CHAT}
+    for url in urls[1:]:
+        path = url[len(SITE):]
+        aliases = (path.rstrip('/'), path + 'index.html') if path.endswith('/') else (path + '/', path + '.html')
+        redirects.update(dict.fromkeys(aliases, path))
+    for rule in json.loads((ROOT / 'vercel.json').read_text())['redirects']:
+        languages = re.fullmatch(r'/:locale[(]([a-z|-]+)[)]/?', rule['source'])
+        if languages:
+            for lang in languages[1].split('|'):
+                redirects['/' + lang] = redirects['/' + lang + '/'] = '/'
+    (out / '_redirects').write_text(''.join(f'{alias} {target} 301\n' for alias, target in redirects.items()))
     today = __import__('datetime').date.today().isoformat()
     previous = ROOT / 'dist/sitemap.xml'
     dates = dict(re.findall(r'<loc>(.*?)</loc><lastmod>(.*?)</lastmod>', previous.read_text())) if previous.exists() else {}
