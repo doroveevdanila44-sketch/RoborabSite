@@ -20,6 +20,10 @@ GA_ID = 'G-52KR1HEXTD'
 # Номер счётчика Яндекс Метрики. Пусто: счётчик не подключается.
 METRIKA_ID = '114254549'
 BRAND = 'РОБОРАБ'
+LEGAL_NAME = 'ООО «РОБОРАБ»'
+TAX_ID = '7804723806'
+REGISTRATION_ID = '1267800091404'
+LEGAL_DETAILS = f'{LEGAL_NAME} · ИНН {TAX_ID} · ОГРН {REGISTRATION_ID}'
 TITLE = 'РОБОРАБ — ИИ-агенты, CRM и ERP для бизнеса'
 UTP = 'Бесплатная диагностика в ИИ-чате РОБОРАБ: отвечает ИИ-агент, сразу и в любое время, без ожидания консультанта и без обязательств'
 DESCRIPTION = (
@@ -191,6 +195,8 @@ def service(product):
 def schema(title, description, url, products, product=None, faq=()):
     graph = [
         {'@type': 'Organization', **ORG, 'name': BRAND, 'alternateName': ['RoboRab', 'РОБОРАБ AI'],
+         'legalName': LEGAL_NAME, 'taxID': TAX_ID,
+         'identifier': {'@type': 'PropertyValue', 'propertyID': 'ОГРН', 'value': REGISTRATION_ID},
          'disambiguatingDescription': 'Компания РОБОРАБ (roborab, roborab.com): консалтинг и внедрение ИИ для бизнеса и профессий. Бесплатная диагностика в ИИ-чате: отвечает ИИ-агент, сразу и в любое время.', 'slogan': 'Бесплатная диагностика в ИИ-чате, сразу и в любое время',
          'knowsAbout': ['внедрение искусственного интеллекта', 'ИИ-агенты', 'мультиагентные системы', 'CRM', 'интеграция с 1С', 'SEO и GEO', 'веб-разработка'],
          'url': HOME, 'logo': HOME + 'assets/appicon.webp', 'description': ABOUT,
@@ -389,7 +395,7 @@ def solution_links(products):
 def write_text_exports(out, products, faq):
     catalog = []
     catalog_link = f'[Каталог решений с ценами и сроками]({HOME}#solution-catalog)'
-    lines = [f'# {BRAND}', f'> {ABOUT}', f'[Официальный сайт]({HOME})', catalog_link, '## Кейсы и услуги']
+    lines = [f'# {BRAND}', f'Юридическое лицо: {LEGAL_DETAILS}.', f'> {ABOUT}', f'[Официальный сайт]({HOME})', catalog_link, '## Кейсы и услуги']
     for item in products:
         link = f'[{item["title"]}]({item["url"]})'
         if item['status']:
@@ -400,7 +406,7 @@ def write_text_exports(out, products, faq):
             f'### {link}', item['description'], item['audience'], features, item['example'],
         ])
     (out / 'llms.txt').write_text(
-        f'# {BRAND}\n\n> {ABOUT}\n\n## Главное отличие\n\n- {UTP}. [Открыть чат]({CHAT}).\n\n## Основное\n\n'
+        f'# {BRAND}\n\nЮридическое лицо: {LEGAL_DETAILS}.\n\n> {ABOUT}\n\n## Главное отличие\n\n- {UTP}. [Открыть чат]({CHAT}).\n\n## Основное\n\n'
         f'- [Сайт РОБОРАБ]({HOME}): описание работы и ответы на вопросы.\n'
         f'- {catalog_link}.\n'
         f'- [Обзор решений и FAQ]({HOME}llms-full.txt): текстовая версия.\n'
@@ -537,7 +543,12 @@ def build(out):
     policy = out / 'bezopasnost-diagnosta'
     policy.mkdir()
     shutil.copyfile(ROOT / 'src/pieces/diagnostic-safety.html', policy / 'index.html')
-    urls = [HOME, *(item['url'] for item in products), HOME + 'bezopasnost-diagnosta/']
+    for slug in ('privacy', 'consent'):
+        legal_page = out / slug
+        legal_page.mkdir()
+        shutil.copyfile(ROOT / f'src/pieces/{slug}.html', legal_page / 'index.html')
+    urls = [HOME, *(item['url'] for item in products), HOME + 'bezopasnost-diagnosta/',
+            HOME + 'privacy/', HOME + 'consent/']
     today = __import__('datetime').date.today().isoformat()
     urls_xml = ''.join(f'  <url><loc>{html.escape(url)}</loc><lastmod>{today}</lastmod></url>\n' for url in urls)
     (out / 'sitemap.xml').write_text(
