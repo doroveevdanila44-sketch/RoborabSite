@@ -194,7 +194,7 @@ def schema(title, description, url, products, product=None, faq=(), rates=None, 
          'telephone': '+79939878344', 'email': 'roborab.digital@mail.ru',
          'knowsAbout': ['голосовые ИИ-агенты для входящих и исходящих звонков', 'чат-агенты продаж', 'автоматизация бизнес-процессов', 'внедрение искусственного интеллекта', 'ИИ-агенты', 'мультиагентные системы', 'CRM', 'интеграция с 1С', 'SEO и GEO', 'веб-разработка'],
          'url': HOME, 'logo': HOME + 'assets/appicon.webp', 'description': ABOUT,
-         'contactPoint': [{'@type': 'ContactPoint', 'telephone': '+79619681437', 'contactType': 'Дальний Восток'}, {'@type': 'ContactPoint', 'url': CHAT,
+         'contactPoint': [{'@type': 'ContactPoint', 'telephone': '+79140293395', 'contactType': 'Дальний Восток'}, {'@type': 'ContactPoint', 'url': CHAT,
                           'contactType': 'Консультация по внедрению', 'availableLanguage': 'ru'}]},
         {'@type': 'WebSite', **WEBSITE, 'name': BRAND, 'alternateName': 'RoboRab',
          'url': HOME, 'inLanguage': 'ru', 'publisher': ORG},
@@ -405,7 +405,7 @@ def solution_links(products):
 def write_text_exports(out, products, faq, rates):
     pricing = '## Стоимость запуска и сроки\n\n' + '\n'.join(
         f'- {name} — {rate["terms"]}' for name, rate in rates.items())
-    contacts = f'[О компании и реквизиты]({HOME}company/) · Москва +7 993 987 8344 · Дальний Восток +7 961 968 14 37 · roborab.digital@mail.ru'
+    contacts = f'[О компании и реквизиты]({HOME}company/) · Москва +7 993 987 8344 · Дальний Восток +7 914 029 33 95 · roborab.digital@mail.ru'
     catalog = []
     catalog_link = f'[Каталог решений с ценами и сроками]({HOME}#solution-catalog)'
     lines = [f'# {BRAND}', f'Юридическое лицо: {LEGAL_DETAILS}.', f'> {ABOUT}', f'[Официальный сайт]({HOME})', catalog_link, contacts, pricing, '## Кейсы и услуги']
