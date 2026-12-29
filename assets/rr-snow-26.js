@@ -1,4 +1,4 @@
-// Winter 2026–27. Viewport snowfall and the footer drift have independent clocks.
+// Winter 2026–27. Snow is part of the footer, never a fixed viewport overlay.
 // The wordmark stays real text. All decorative elements ignore pointer input.
 (() => {
   'use strict';
@@ -26,77 +26,6 @@
     }
     timer = setTimeout(sync, Math.min(86400000, (now < start ? start : end) - now));
   }
-  // Tile a few small, pre-rendered snow fields. Only transforms move during
-  // scrolling; no full-screen canvas repaint or per-flake DOM nodes.
-  function snowfall() {
-    const view = document.createElement('div');
-    view.id = 'rr-snowfall-26';
-    view.setAttribute('aria-hidden','true');
-    let seed = 42617;
-    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    function field(w,h,count,radius,period,wind) {
-      const tile = document.createElement('canvas');
-      tile.width = w*2;
-      tile.height = h*2;
-      const g = tile.getContext('2d');
-      g.scale(2,2);
-      for (let i=0; i<count; i++) {
-        const x=8+random()*(w-16), y=8+random()*(h-16);
-        const r=radius*(.52+random()*.64);
-        g.globalAlpha=.56+.4*random();
-        // A soft blue-grey shadow gives the white flakes depth on pale areas.
-        const shade=g.createRadialGradient(x,y+r*.42,0,x,y+r*.42,r*2.1);
-        shade.addColorStop(0,'rgba(95,148,201,.50)');
-        shade.addColorStop(1,'rgba(141,182,221,0)');
-        g.fillStyle=shade;
-        g.fillRect(x-r*2.1,y-r*2.1,r*4.2,r*4.8);
-        const light=g.createRadialGradient(x,y,0,x,y,r*1.28);
-        light.addColorStop(0,'#fff');
-        light.addColorStop(.55,'rgba(255,255,255,.92)');
-        light.addColorStop(1,'rgba(255,255,255,0)');
-        g.fillStyle=light;
-        g.fillRect(x-r*1.3,y-r*1.3,r*2.6,r*2.6);
-        if(i%4===0) {
-          g.fillStyle='rgba(255,255,255,.84)';
-          g.beginPath();
-          g.arc(x+.77*r,y-.29*r,.48*r,0,2*Math.PI);
-          g.fill();
-        }
-      }
-      const layer=document.createElement('div');
-      layer.style.cssText=`--fall:${h}px;--wind:${wind}px;background-image:url("${tile.toDataURL()}");background-size:${w}px ${h}px;animation-duration:${period}s`;
-      view.append(layer);
-    }
-    field(341,371,53,1.18,12,10);
-    field(421,443,37,1.85,9.4,-17);
-    field(487,513,16,2.8,7.2,24);
-
-    // A separate, low ridge follows the bottom of the viewport, including
-    // the safe-area inset on edge-to-edge phones. Its height never grows.
-    const edge=document.createElement('canvas');
-    edge.width=1440; edge.height=96;
-    const g=edge.getContext('2d');
-    for(let k=0;k<2;k++){
-      const base=k?57:31;
-      const frost=g.createLinearGradient(0,base-10,0,base+43);
-      frost.addColorStop(0,'#fff');
-      frost.addColorStop(.45,'#f3f9ff');
-      frost.addColorStop(1,k?'#e1edfa':'#c6daf1');
-      g.beginPath(); g.moveTo(0,96);
-      let grain=0;
-      for(let x=0;x<=1440;x++){
-        grain=grain*.84+(random()-.5)*3;
-        const y=base+7*Math.sin(.012*x+3*k)+4*Math.sin(.032*x+k)+2*Math.cos(.083*x)+grain;
-        g.lineTo(x,y);
-      }
-      g.lineTo(1440,96); g.closePath();
-      g.shadowColor='rgba(104,150,200,.34)';g.shadowBlur=13;
-      g.fillStyle=frost;g.fill();
-    }
-    view.append(edge);
-    document.body.append(view);
-    return view;
-  }
   function mount() {
     const cv = document.createElement('canvas'), sky = document.createElement('div');
     const ctx = cv.getContext('2d');
@@ -105,27 +34,13 @@
     const canAnimate = typeof banks.animate === 'function';
     const style = document.createElement('style');
     style.textContent = `
-      #rr-snowfall-26 {position:fixed;inset:0;overflow:hidden;pointer-events:none;user-select:none;z-index:20;contain:strict}
-      html.rr-entering #rr-snowfall-26 {z-index:2147483001}
-      #rr-snowfall-26>div {position:absolute;inset:calc(-1 * var(--fall)) -28px 0;animation:rr-fall-26 linear infinite}
-      @keyframes rr-fall-26 {
-        0% {transform:translate3d(0,0,0)}
-        25% {transform:translate3d(var(--wind),calc(var(--fall) * .25),0)}
-        50% {transform:translate3d(0,calc(var(--fall) * .5),0)}
-        75% {transform:translate3d(calc(-1 * var(--wind)),calc(var(--fall) * .75),0)}
-        100% {transform:translate3d(0,var(--fall),0)}
-      }
-      #rr-snowfall-26>canvas {position:absolute;bottom:env(safe-area-inset-bottom,0px);left:0;width:100%;height:clamp(21px,3vw,36px)}
-      #rr-snowfall-26::after {content:"";position:absolute;inset:auto 0 0;height:calc(env(safe-area-inset-bottom,0px) + 1px);background:#e1edfa}
-      @media (prefers-reduced-motion:reduce){#rr-snowfall-26>div {animation:none;display:none}}
       .ft.rr-snow-on .wm { position:relative; margin-top:max(30px,.71em); margin-bottom:.45em }
-      #rr-snow-26,.ft .rr-snow-sky,.ft .rr-snow-banks {position:absolute;left:0;width:100%;pointer-events:none;user-select:none}
+      #rr-snow-26,.ft .rr-snow-sky,.ft .rr-snow-banks {position:absolute;left:0;top:100%;width:100%;pointer-events:none;user-select:none}
       .ft .rr-snow-sky {background:linear-gradient(transparent,#cfdfef 51%,#e0ebf6 77%,transparent)}
-      .ft .rr-snow-banks {overflow:hidden;z-index:1}
+      .ft .rr-snow-banks {overflow:hidden;z-index:1;bottom:0}
       .ft .rr-snow-banks canvas {position:absolute;bottom:0;left:0;width:100%}
-      .ft .rr-snow-banks::after {content:"";position:absolute;top:84%;bottom:0;left:0;right:0;background:linear-gradient(transparent,#f4f4f2)}
       #rr-snow-26 {z-index:1}
-      @media print {#rr-snowfall-26,#rr-snow-26,.ft .rr-snow-sky,.ft .rr-snow-banks {display:none}}
+      @media print {#rr-snow-26,.ft .rr-snow-sky,.ft .rr-snow-banks {display:none}}
     `;
     cv.id = 'rr-snow-26';
     sky.className = 'rr-snow-sky';
@@ -133,7 +48,6 @@
     const scene = [sky,banks,cv];
     for (const el of scene) el.setAttribute('aria-hidden','true');
     document.head.append(style);
-    const view=snowfall();
     footer.classList.add('rr-snow-on');
     footer.prepend(sky);
     footer.append(banks,cv);
@@ -161,7 +75,7 @@
       pane.width=w; pane.height=h;
       return pane;
     }
-    // Rasterize the three contours only on layout changes. Crop away empty
+    // Rasterize the contours only on layout changes. Crop away empty
     // sky and shade before masking, avoiding thousands of clipped gradient fills.
     function sculpt(line, rise, depth, shade, texture) {
       let top = height;
@@ -197,17 +111,20 @@
       const box = mark.getBoundingClientRect(), area = footer.getBoundingClientRect();
       if (!box.height || !area.width) return;
       const top = box.top-area.top-box.height*.68;
-      const h = box.height*2.16;
+      // Anchor the drift to the type, but fill the entire space below it,
+      // including the room reserved for the chat button and the safe area.
+      const h = area.height-top;
+      const skyHeight = box.height*2.16;
       const half = min(.49, 2.58*parseFloat(getComputedStyle(mark).fontSize)/area.width);
-      for(const el of scene) {
-        el.style.top=top+'px';
-        el.style.height=h+'px';
-      }
+      for(const el of scene) el.style.top=top+'px';
+      sky.style.height=skyHeight+'px';
+      cv.style.height=h+'px';
       const dpr = min(2,devicePixelRatio||1,1920/area.width);
       const w = Math.round(area.width*dpr), nh = Math.round(h*dpr);
-      if (width===w && height===nh) return;
+      const nextUnit=skyHeight*dpr/300;
+      if (width===w && height===nh && unit===nextUnit) return;
       width=cv.width=w; height=cv.height=nh;
-      unit=height/300;
+      unit=nextUnit;
       seed=73112;
 
       const dust=tile(320,200), g=dust.getContext('2d');
@@ -250,6 +167,21 @@
         sculpt(foreground,121,106,'#c8daed',texture),
         sculpt(low,48,86,'#d8e6f3',texture)
       ];
+      // Extend the same snowpack continuously to the bottom. Shallow,
+      // overlapping foreground folds break up the otherwise flat padding.
+      const extra=height-300*unit;
+      if(extra>10*unit) {
+        for (const depth of [.22,.67]) {
+          const edge=new Float32Array(width+1);
+          const amplitude=min(extra*.12,16*unit);
+          for(let x=0;x<=width;x++) {
+            const u=x/width;
+            const wave=.70*sin(9*u+depth*7)+.24*cos(18*u+depth*4)+.11*sin(42*u);
+            edge[x]=300*unit+depth*extra+wave*amplitude+(low[x]-(218+9*sin(13*u+2)-8*cos(7*u))*unit)*.65;
+          }
+          layers.push(sculpt(edge,0,extra*.52/unit,'#d5e5f6',texture));
+        }
+      }
       const size=unit**.7;
       flakes = Array.from({length:min(295,Math.round(70+area.width*.12))},(_,i)=>{
         const z=rand()**1.7, near=i%17===0;
@@ -257,6 +189,13 @@
         const d=max(2.5,size*(2.7+5.3*z+rand()*2.6)*(near?2.55:1));
         return {x,y,speed,d,near,phase:rand()*2*PI,drift:unit*(6+8*z),alpha:.57+.42*z};
       });
+      // Near-camera flakes fall in front of the banks to the page edge.
+      const count=min(95,Math.round(width*height/11000));
+      for(let i=0;i<count;i++){
+        const z=rand();
+        flakes.push({x:rand()*width,y:rand(),d:max(3,size*(6+7*z)),phase:rand()*2*PI,
+          speed:(.24+.19*z)*300*unit/height,drift:unit*(7+10*z),alpha:.66+.27*z,through:true});
+      }
       return true;
     }
     // Start gently. The transform easing in run() follows the same quadratic
@@ -277,12 +216,19 @@
         if(v<0||v>1)continue;
         const wind=16*sin(t*.69+2*v)+9*sin(t*1.02+a)+4*sin(1.78*t+2*a);
         const x=(f.x+t*f.drift+width+wind*unit)%width;
-        const y=v*height;
-        const stop=f.near?front.line[floor(x)]+fy:back.line[floor(x)]+dy;
+        const y=v*(f.through?height:300*unit);
+        const stop=f.through?height+f.d:f.near?front.line[floor(x)]+fy:back.line[floor(x)]+dy;
         if(y>stop+unit)continue;
         const d=f.d*(.93+.12*cos(3*t+a));
         const alpha=limit(v/.16)*f.alpha*limit((stop-y+unit*2)/max(1,d*.42));
-        if(f.near){
+        if(f.through){
+          ctx.globalAlpha=alpha*.30;
+          ctx.fillStyle='#84b1d7';
+          ctx.beginPath();ctx.arc(x,y+d*.09,d*.35,0,2*PI);ctx.fill();
+          ctx.fillStyle='#fff';
+          ctx.globalAlpha=alpha;
+          ctx.beginPath();ctx.arc(x,y,d*.31,0,2*PI);ctx.fill();
+        } else if(f.near){
           const halo=ctx.createRadialGradient(x,y,0,x,y,d*.48);
           halo.addColorStop(0,'#fff');
           halo.addColorStop(.4,'rgba(255,255,255,.66)');
@@ -333,7 +279,7 @@
         layer.animation=null;
         // Freeze the current height when hidden, including Safari tab snapshots.
         layer.pane.style.transform=translate(layer,remaining(elapsed));
-        if(live && since!==null && elapsed<duration && canAnimate){
+        if(layer.rise && live && since!==null && elapsed<duration && canAnimate){
           layer.animation=layer.pane.animate(
             [{transform:translate(layer,1)},{transform:translate(layer,0)}],
             {duration,delay:-elapsed,fill:'both',easing:'cubic-bezier(.333333,.166667,.666667,.5)'}
@@ -382,7 +328,6 @@
     return () => {
       leave();
       cover.disconnect();
-      view.remove();
       if(ro)ro.disconnect();
       if(obs)obs.disconnect();
       window.removeEventListener('resize',layout);
