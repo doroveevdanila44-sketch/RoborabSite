@@ -17,112 +17,98 @@
   });
 
   const clip = section.querySelector('video');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const observe = 'IntersectionObserver' in window;
-  let visible = !observe, near = !observe, loading = false, ready = false;
-  let blobURL, native = false;
-  clip.muted = true;
-  const sources = [...clip.querySelectorAll('source')];
-  const source = sources.find(s => !s.media || matchMedia(s.media).matches);
-  const url = source.dataset.src || source.src;
-  const size = Number(source.dataset.bytes);
+  const source = [...clip.querySelectorAll('source')].find(s => !s.media || matchMedia(s.media).matches);
+  const margin = navigator.connection?.saveData ? 500 : 2400;
+  let suspended = false;
+  let playTimer, loadTimer, playAttempts = 0, loadAttempts = 0, resumeAt = 0;
 
-  // Keep the poster until the entire short loop is available locally.
-  // Resume an interrupted response without discarding already received bytes.
-  async function download() {
-    const parts = [];
-    let offset = 0;
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const controller = new AbortController();
-      let timer;
-      function arm() {
-        clearTimeout(timer);
-        timer = setTimeout(() => controller.abort(), 10000);
-      }
-      try {
-        arm();
-        const response = await fetch(url, {
-          signal: controller.signal, cache: offset ? 'no-store' : 'force-cache',
-          headers: offset ? {Range: 'bytes=' + offset + '-'} : {}
-        });
-        if (response.status === 200) {
-          parts.length = offset = 0;
-        } else if (response.status !== 206 ||
-          response.headers.get('Content-Range') !== 'bytes ' + offset + '-' + (size-1) + '/' + size) {
-          throw Error('Invalid video response');
-        }
-        const reader = response.body.getReader();
-        while (offset < size) {
-          arm();
-          const {value, done} = await reader.read();
-          if (done) throw Error('Incomplete video');
-          parts.push(value);
-          offset += value.byteLength;
-        }
-        if (offset === size) return new Blob(parts, {type:'video/mp4'});
-        parts.length = offset = 0;
-      } catch (err) {
-        controller.abort();
-        clearTimeout(timer);
-        if (attempt === 3) throw err;
-        await new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt));
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-    throw Error('Video size mismatch');
+  // Set these before attaching the MP4, including on a restored mobile page.
+  clip.defaultMuted = clip.muted = true;
+  clip.playsInline = true;
+
+  function stop() {
+    clearTimeout(playTimer);
+    playAttempts = 0;
+    clip.autoplay = false;
+    if (!clip.paused) clip.pause();
   }
 
-  function useNative() {
-    native = ready = true;
-    clip.src = url;
-    update();
+  // A mobile browser may interrupt play() while restoring the viewport.
+  function retryPlay() {
+    if (!clip.autoplay || !clip.paused || clip.error || playAttempts >= 3) return;
+    clearTimeout(playTimer);
+    playTimer = setTimeout(sync, 250 * 2 ** playAttempts++);
   }
-  async function prepare() {
-    loading = true;
-    try {
-      if (!size || !window.ReadableStream) return useNative();
-      const file = await download();
-      blobURL = URL.createObjectURL(file);
-      clip.src = blobURL;
-      ready = true;
-    } catch {
-      return useNative();
+
+  function sync() {
+    if (suspended || document.hidden) return stop();
+    const rect = clip.getBoundingClientRect();
+    const visible = rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight;
+    if (!visible) stop();
+    else if (!clip.autoplay) {
+      clip.autoplay = true;
+      // Retry on entry even if the initial preload exhausted its retries.
+      if (clip.error) return reload();
     }
-    update();
+
+    // Native range requests let playback start before the whole loop arrives.
+    if (!clip.src && rect.bottom > -margin && rect.top < innerHeight + margin) {
+      clip.src = source.dataset.src;
+    }
+    if (!visible || !clip.paused || clip.error) return;
+
+    clearTimeout(playTimer);
+    clip.muted = true;
+    clip.play()?.catch(retryPlay);
   }
-  function update() {
-    const enabled = !document.hidden && !motion.matches;
-    if (enabled && (near || visible) && !loading) prepare();
-    if (!ready || !enabled || !visible) {
-      clip.pause();
-    } else if (clip.paused) {
-      clip.play().catch(() => {});
-    }
+
+  function reload() {
+    clearTimeout(loadTimer);
+    resumeAt = clip.currentTime || resumeAt;
+    clip.load();
+    sync();
   }
   clip.addEventListener('error', () => {
-    if (blobURL && !native) {
-      URL.revokeObjectURL(blobURL);
-      useNative();
+    if (loadAttempts < 3 && navigator.onLine !== false) {
+      loadTimer = setTimeout(reload, 500 * 2 ** loadAttempts++);
     }
   });
-  if (observe) {
-    new IntersectionObserver(([entry]) => {
-      near = entry.isIntersecting;
-      update();
-    }, {rootMargin: navigator.connection?.saveData ? '0px' : '2400px 0px'}).observe(clip);
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      update();
-    }).observe(clip);
-  }
-  update();
-  document.addEventListener('visibilitychange', update);
-  document.addEventListener('pointerup', update, {passive:true});
-  window.addEventListener('pageshow', update);
-  window.addEventListener('online', () => {
-    if (native && clip.error) clip.load();
-    update();
+  clip.addEventListener('loadedmetadata', () => {
+    if (resumeAt && resumeAt < clip.duration) clip.currentTime = resumeAt;
+    resumeAt = 0;
   });
-  motion.addEventListener?.('change', update);
+  clip.addEventListener('playing', () => {
+    clearTimeout(playTimer);
+    loadAttempts = 0;
+  });
+  clip.addEventListener('canplay', sync);
+  clip.addEventListener('pause', retryPlay);
+  window.addEventListener('online', () => {
+    loadAttempts = 0;
+    if (clip.error) reload();
+    else sync();
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(sync, {rootMargin: margin + 'px 0px'}).observe(clip);
+    // An edge touching the viewport can register before a single pixel is visible.
+    new IntersectionObserver(sync, {threshold:[0, 0.001]}).observe(clip);
+  } else {
+    window.addEventListener('scroll', sync, {passive:true});
+    window.addEventListener('resize', sync);
+  }
+  window.addEventListener('pagehide', () => {
+    suspended = true;
+    stop();
+  });
+  window.addEventListener('pageshow', () => {
+    suspended = false;
+    sync();
+  });
+  document.addEventListener('visibilitychange', sync);
+  // A browser that explicitly blocks autoplay can still accept a user gesture.
+  document.addEventListener('pointerup', () => {
+    if (clip.paused && clip.autoplay) sync();
+  }, {passive:true});
+  sync();
 })();
