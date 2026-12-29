@@ -511,6 +511,17 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
   // Не перекрываем ролик и цену автоматическим приглашением. Открытый вручную чат остаётся.
   const offer = document.querySelector('#agent-offer .agent-card');
   let offerInView = false;
+  const winterLogo = document.querySelector('footer.ft .wm');
+  let logoInView = false;
+  // Keep the winter wordmark visible. Never dismiss manual chats or drafts.
+  if (winterLogo && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      logoInView = entry.isIntersecting && !!winterLogo.closest('.rr-snow-on');
+      if (logoInView && panel.hasAttribute('data-invitation') && !input.value && !form.hidden) {
+        hidePanel();
+      }
+    }).observe(winterLogo);
+  }
   if (offer && 'IntersectionObserver' in window) {
     panel.addEventListener('focusin', () => panel.removeAttribute('data-invitation'));
     new IntersectionObserver(([entry]) => {
@@ -536,7 +547,7 @@ st.addEventListener('click',function(e){var r=st.getBoundingClientRect();go(e.cl
     }
     if (!showOnEntry) return;
     const invite = () => {
-      if (!launcher.hidden && panel.hidden && showOnEntry && !offerInView) openPanel(true);
+      if (!launcher.hidden && panel.hidden && showOnEntry && !offerInView && !logoInView) openPanel(true);
     };
     const entrance = launcher.getAnimations?.().find(a => a.animationName === 'rr-orb-in');
     if (entrance) entrance.finished.then(invite, () => {}); // При быстрой прокрутке анимация отменяется.
