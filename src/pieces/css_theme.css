@@ -567,7 +567,7 @@ html:has(.rr-chat-ready){scroll-padding-bottom:calc(88px + env(safe-area-inset-b
 #tabs[data-rr-glass-group] button::after{content:none}
 #tabs[data-rr-glass-group] button[aria-selected=true] i{color:inherit}
 #solution-catalog .rr-price-filters[data-rr-glass-group]{
-  grid-template-columns:1.1fr .88fr 1.32fr;margin:0 0 clamp(16px,2vw,24px)
+  grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 clamp(16px,2vw,24px)
 }
 #solution-catalog .rr-price-filters[data-rr-glass-group][hidden]{display:none}
 @media(max-width:410px){

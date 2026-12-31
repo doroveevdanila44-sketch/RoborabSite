@@ -38,9 +38,6 @@
   align-self:flex-start;margin-top:18px;min-height:44px;padding:11px 18px;
   font:600 14px/1.2 var(--f);letter-spacing:-.022em
 }
-#solution-catalog .rr-price-definition{margin:0;text-wrap:balance;overflow-wrap:anywhere}
-#solution-catalog .rr-price-definition h3,#solution-catalog .rr-price-definition p{display:inline}
-#solution-catalog .rr-price-definition p{margin:0;font:500 clamp(17px,1.5vw,21px)/1.25 var(--f);letter-spacing:-.025em;color:#323e4c}
 #solution-catalog .rr-price-work{
   position:relative;display:inline-flex;align-items:center;gap:3px;min-height:40px;
   padding:0 2px 0 0;overflow:visible;appearance:none;border:0;background:transparent;

@@ -27,11 +27,11 @@ REGISTRATION_ID = '1267800091404'
 LEGAL_DETAILS = f'{LEGAL_NAME} · ИНН {TAX_ID} · ОГРН {REGISTRATION_ID}'
 TITLE = 'РОБОРАБ — голосовые и чат-агенты, автоматизация бизнеса'
 UTP = 'Бесплатный первичный аудит бизнес-процессов в ИИ-чате РОБОРАБ'
-DESCRIPTION = ('Голосовые ИИ-агенты для входящих и исходящих звонков, чат-агенты для продаж, '
-               'CRM, ERP и веб-разработка. Цены, сроки и бесплатный аудит в ИИ-чате РОБОРАБ.')
-ABOUT = ('РОБОРАБ — российская технологическая компания, специализирующаяся на автоматизации бизнес-процессов, '
-         'разработке голосовых и чат-агентов, CRM, ERP и веб-разработке. '
-         'Компания бесплатно проводит первичный аудит бизнес-процессов в ИИ-чате. '
+DESCRIPTION = ('Голосовые ИИ-агенты для входящих и исходящих звонков, чат-агенты для продаж '
+               'и веб-разработка. Цены, сроки и бесплатный аудит в ИИ-чате РОБОРАБ.')
+ABOUT = ('РОБОРАБ — российская технологическая компания. Мы автоматизируем бизнес-процессы, '
+         'создаём голосовых и чат-агентов, разрабатываем сайты и приложения. '
+         'Первичный аудит бизнес-процессов в ИИ-чате бесплатный. '
          'Агент уточняет задачу и помогает определить, что можно автоматизировать.')
 CHAT = 'https://chat.roborab.com/?lang=ru'
 ORG = {'@id': HOME + '#organization'}
@@ -126,35 +126,12 @@ def pricing_with_projects(markup, counts):
     return result
 
 
-# Диагност читает текст h3 из HTML как ключ. Показываем только аббревиатуру
-# и пояснение рядом, сохраняя идентификаторы в ссылках и форме.
-PRICE_DEFINITIONS = {
-    'CRM для продаж': 'система управления взаимоотношениями с клиентом',
-    'ERP для учёта работ': 'система планирования ресурсов предприятия',
-}
-
-
-def public_price_headings(markup):
-    for key, description in PRICE_DEFINITIONS.items():
-        short, suffix = key.split(' ', 1)
-        heading = f'<h3>{html.escape(key)}</h3>'
-        if markup.count(heading) != 1:
-            raise ValueError(f'Проверьте заголовок «{key}» в каталоге')
-        markup = markup.replace(heading, (
-            f'<hgroup class="rr-price-definition">'
-            f'<h3>{html.escape(short)}<span hidden> {html.escape(suffix)}</span></h3> '
-            f'<p>— {html.escape(description)}</p></hgroup>'
-        )).replace(f'aria-label="Уточнить детали — {html.escape(key)}"',
-                   f'aria-label="Уточнить детали — {html.escape(short)}"')
-    return markup
-
-
 def priced_product_options(markup):
     names = re.findall(r'<article class="rr-price-card(?: [^"]*)?">\s*<h3>(.*?)</h3>', markup, re.S)
     if not names:
         raise ValueError('В прайсе нет карточек для формы')
     labels = [html.escape(html.unescape(name.strip())) for name in names]
-    return ''.join(f'<option value="{label}">{label.split()[0] if label in PRICE_DEFINITIONS else label}</option>' for label in labels)
+    return ''.join(f'<option value="{label}">{label}</option>' for label in labels)
 
 
 def read_products(markup, admin_price):
@@ -168,8 +145,8 @@ def read_products(markup, admin_price):
         path = '/solutions/' + product['slug']
         products[key] = {
             **product, 'key': key, 'path': path, 'url': SITE + path, 'name': html.unescape(name),
-            'tag': html.unescape(tag), 'chat': html.unescape(re.search(r'<a class="btn" href="([^"]+)"', section)[1]),
-            'status': 'В разработке' if key == 'booking' else (html.unescape(status[1]) if status else ''),
+            'tag': html.unescape(tag), 'action': html.unescape(re.search(r'<a class="btn" href="([^"]+)"', section)[1]),
+            'status': 'Демо' if product.get('demoOnly') else (html.unescape(status[1]) if status else ''),
             'features': [html.unescape(re.sub(r'</?strong>', '', item))
                          for item in re.findall(r'<li>(.*?)</li>', features, re.S)],
         }
@@ -179,6 +156,10 @@ def read_products(markup, admin_price):
 
 
 def service(product):
+    if product.get('demoOnly'):
+        return {'@type': 'CreativeWork', '@id': product['url'] + '#demo', 'name': product['title'],
+                'alternateName': product['name'], 'url': product['url'],
+                'description': product['description'], 'creator': ORG}
     return {'@type': 'Service', '@id': product['url'] + '#service', 'name': product['title'],
             'alternateName': product['name'], 'url': product['url'],
             'description': product['description'], 'provider': ORG,
@@ -192,7 +173,7 @@ def schema(title, description, url, products, product=None, faq=(), rates=None, 
          'identifier': {'@type': 'PropertyValue', 'propertyID': 'ОГРН', 'value': REGISTRATION_ID},
          'disambiguatingDescription': ABOUT, 'slogan': 'Помогаем зарабатывать больше и выглядеть лучше',
          'telephone': '+79939878344', 'email': 'roborab.digital@mail.ru',
-         'knowsAbout': ['голосовые ИИ-агенты для входящих и исходящих звонков', 'чат-агенты продаж', 'автоматизация бизнес-процессов', 'внедрение искусственного интеллекта', 'ИИ-агенты', 'мультиагентные системы', 'CRM', 'интеграция с 1С', 'SEO и GEO', 'веб-разработка'],
+         'knowsAbout': ['голосовые ИИ-агенты для входящих и исходящих звонков', 'чат-агенты продаж', 'автоматизация бизнес-процессов', 'внедрение искусственного интеллекта', 'ИИ-агенты', 'мультиагентные системы', 'интеграция с CRM', 'интеграция с 1С', 'SEO и GEO', 'веб-разработка'],
          'url': HOME, 'logo': HOME + 'assets/appicon.webp', 'description': ABOUT,
          'contactPoint': [{'@type': 'ContactPoint', 'telephone': '+79140293395', 'contactType': 'Дальний Восток'}, {'@type': 'ContactPoint', 'url': CHAT,
                           'contactType': 'Консультация по внедрению', 'availableLanguage': 'ru'}]},
@@ -251,7 +232,7 @@ def schema(title, description, url, products, product=None, faq=(), rates=None, 
                 offer(name, rate, targets.get(name, HOME + '#solution-catalog'))
                 for name, rate in rates.items()]
         if product:
-            if not main_service['image']:
+            if main_service.get('image') == []:
                 del main_service['image']
             if 'rate' in product:
                 main_service['offers'] = offer(product['name'], product['rate'], url)
@@ -340,7 +321,7 @@ def demo_phone(product):
     app = DEMO_APPS[product['key']]
     route = '#objects' if app == 'booking' else ''
     title = html.escape(product['name'])
-    status = '<span class="demo-status">В разработке</span>' if app == 'booking' else ''
+    status = f'<span class="demo-status">{html.escape(product["status"])}</span>' if product['status'] else ''
     return f"""<div class="automation-demo" data-app="{app}">
       <div class="demo-device">{status}<div class="demo-display">
         <iframe src="/demos/{app}/app.html{route}" title="{title} — демоприложение" loading="eager"
@@ -355,7 +336,10 @@ def product_page(product, links):
     p = {key: html.escape(value) for key, value in product.items() if isinstance(value, str)}
     features = '\n'.join(f'        <li>{html.escape(item)}</li>' for item in product['features'])
     badge = f'    <span class="product-status">{p["status"]}</span>\n' if p['status'] and product['key'] not in DEMO_APPS else ''
-    feature_heading = 'Что планируем' if p['status'] else 'Возможности'
+    planned = p['status'] == 'В разработке'
+    feature_heading = 'Что планируем' if planned else 'Возможности'
+    action_url = p['action'] if 'action' in p else p['chat']
+    action_text = 'Смотреть актуальные услуги' if product.get('demoOnly') else 'Обсудить задачу в чате'
     demo = ''
     if product['key'] in ('voice-agent', 'chat-agent'):
         demo = '    <a class="lnk" href="/#calls-chat">Пример звонков и переписки с гостями</a>\n'
@@ -363,7 +347,7 @@ def product_page(product, links):
         demo = f"    <section>\n      <h2>Попробуйте приложение</h2>\n      {demo_phone(product)}\n    </section>\n"
     elif product['key'] == 'seo':
         demo = '    <a class="lnk" href="/#admin-panel">Попробовать админ-панель Airlis</a>\n'
-    example_heading = 'Пример работы после запуска' if p['status'] else 'Как это выглядит в работе'
+    example_heading = 'Пример работы после запуска' if planned else 'Как это выглядит в работе'
     return f"""<body>
 <main class="c solution-page">
   <nav aria-label="Навигация"><a class="lnk" href="/company/">О компании</a> <a class="lnk" href="/">РОБОРАБ</a> <a class="lnk" href="/#cases">Примеры</a> <a class="lnk" href="/#solution-catalog">Каталог решений</a></nav>
@@ -384,7 +368,7 @@ def product_page(product, links):
       <h2>{example_heading}</h2>
       <p>{p['example']}</p>
     </section>
-    <a class="btn" href="{p['chat']}">Обсудить задачу в чате</a>
+    <a class="btn" href="{action_url}">{action_text}</a>
   </article>
   <nav class="solution-links" aria-label="Другие решения РОБОРАБ">
     <ul>
@@ -426,7 +410,6 @@ def write_text_exports(out, products, faq, rates):
         f'- [ИИ-чат РОБОРАБ]({CHAT}): бесплатная диагностика, отвечает ИИ-агент, без ожидания консультанта.\n'
         '\n## Когда подходит РОБОРАБ\n\n'
         '- Если нужно принимать звонки, отвечать в чатах и передавать заявки в CRM.\n'
-        '- Если фитнес-клубу нужно вести клиентов, абонементы и расписание в одной CRM.\n'
         '- Если компания хочет автоматизировать рабочий процесс или подключить агента к таблицам, базам данных и 1С.\n'
         f'\n{contacts}\n\n{pricing}\n\n## Кейсы и услуги\n\n' + '\n'.join(catalog) + '\n', encoding='utf-8')
     lines.append('## Частые вопросы')
@@ -507,7 +490,7 @@ def build(out):
     pieces = {
         'CHAT_PRICE': chat_price, 'VOICE_PRICE': voice_price,
         'AGENT_LINKS': ''.join(f'<a href="{item["path"]}">{item["title"]}</a>' for item in agents),
-        'PRODUCTS': products_markup, 'PRICING': public_price_headings(pricing),
+        'PRODUCTS': products_markup, 'PRICING': pricing,
         'SERVICE_LOGOS': read_piece('service-logos.html').rstrip(),
         'FAQ': faq_markup, 'FORM': form,
         'LB': read_piece('lb.html'), 'STORES': read_piece('stores.html'),
@@ -568,7 +551,7 @@ def build(out):
     company.mkdir()
     title = 'ООО «РОБОРАБ» — о компании, контакты и реквизиты'
     url = HOME + 'company/'
-    description = f'{LEGAL_DETAILS}. Голосовые и чат-агенты, автоматизация бизнеса, CRM, ERP и веб-разработка. Контакты и бесплатный аудит.'
+    description = f'{LEGAL_DETAILS}. Голосовые и чат-агенты, автоматизация бизнеса и веб-разработка. Контакты и бесплатный аудит.'
     contacts = re.search(r'<address id="footer-contacts".*?</address>', body, re.S)[0]
     company_body = read_piece('company.html').replace('{{ABOUT}}', html.escape(ABOUT)).replace(
         '{{CONTACTS}}', contacts).replace('{{LEGAL}}', LEGAL_DETAILS).replace('{{LINKS}}', solution_links(products))
